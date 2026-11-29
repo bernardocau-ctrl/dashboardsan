@@ -533,6 +533,129 @@ function desenhaMoeda(tipo, v, opt){
   g.restore();
   return comMip(cv);
 }
+// ───────── moeda fotográfica: mapa de alturas + normais + reflexo de estúdio ─────────
+// Relevo fosco (algarismo, espiga, letreiro, pontos) sobre campo polido, borda larga com chanfro, oclusão nas
+// reentrâncias e mapa de cores do metal. A moeda é genérica: não reproduz nenhuma moeda em circulação.
+const GMAP = {
+  ouro:    [[0, [34, 20, 4]], [.22, [104, 68, 16]], [.46, [182, 132, 46]], [.68, [232, 190, 98]], [.86, [255, 232, 160]], [1, [255, 251, 232]]],
+  cobre:   [[0, [36, 12, 5]], [.22, [108, 44, 24]], [.46, [178, 88, 54]], [.68, [226, 144, 104]], [.86, [250, 200, 168]], [1, [255, 240, 228]]],
+  prata:   [[0, [26, 29, 34]], [.22, [88, 95, 105]], [.46, [158, 165, 175]], [.68, [210, 216, 224]], [.86, [240, 243, 247]], [1, [255, 255, 255]]],
+  estanho: [[0, [96, 91, 83]], [.3, [146, 139, 128]], [.6, [190, 183, 171]], [.85, [216, 210, 199]], [1, [232, 228, 219]]],
+};
+function gmapCor(c){ const k = (f, t) => mix(c, f, t); return [[0, k([0, 0, 0], .84)], [.22, k([0, 0, 0], .5)], [.46, c], [.68, k([255, 255, 255], .35)], [.86, k([255, 255, 255], .65)], [1, k([255, 255, 255], .9)]]; }
+function lut(stops){ const L = new Uint8ClampedArray(256 * 3); let j = 0;
+  for(let i = 0; i < 256; i++){ const t = i / 255; while(j < stops.length - 2 && t > stops[j + 1][0]) j++;
+    const [t0, c0] = stops[j], [t1, c1] = stops[j + 1], u = Math.max(0, Math.min(1, (t - t0) / (t1 - t0)));
+    L[i * 3] = c0[0] + (c1[0] - c0[0]) * u; L[i * 3 + 1] = c0[1] + (c1[1] - c0[1]) * u; L[i * 3 + 2] = c0[2] + (c1[2] - c0[2]) * u; }
+  return L; }
+const LUTS = {};
+function lutDe(k, stops){ return LUTS[k] || (LUTS[k] = lut(stops)); }
+function letreiro(g, txt, cx, cy, r, ang0, dir, tam){
+  g.font = '700 ' + tam + 'px Georgia,"Times New Roman",serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  const larg = [...txt].map(ch => g.measureText(ch).width + tam * .12), tot = larg.reduce((a, b) => a + b, 0);
+  let a = ang0 - dir * (tot / r) / 2;
+  [...txt].forEach((ch, i) => { const da = larg[i] / r; a += dir * da / 2;
+    g.save(); g.translate(cx + Math.cos(a) * r, cy + Math.sin(a) * r); g.rotate(a + dir * Math.PI / 2); g.fillText(ch, 0, 0); g.restore(); a += dir * da / 2; });
+}
+function desenhaMoedaFoto(tipo, v){
+  semente = 101 + v * 977 + tipo.length * 31;
+  const S = SPS, R = SPR_R, cx = SPC, cy = SPY, T = 11;
+  const cor = tipo.startsWith('esmalte') ? hex(tipo.slice(7)) : null;
+  const ext = cor ? 'ouro' : tipo, lutE = lutDe(ext, GMAP[ext]), lutI = cor ? lutDe('c' + cor.join(','), gmapCor(cor)) : lutE;
+  const fosco = tipo === 'estanho', Ri = cor ? R * .6 : 0;
+  // 1. máscara do relevo (desenhada em branco, girada como a moeda)
+  const mk = document.createElement('canvas'); mk.width = mk.height = S; const m = mk.getContext('2d');
+  m.fillStyle = '#000'; m.fillRect(0, 0, S, S); m.fillStyle = '#fff'; m.strokeStyle = '#fff';
+  const giro = (aleat() - .5) * (cor ? 1 : 1.7);
+  m.save(); m.translate(cx, cy); m.rotate(giro); m.translate(-cx, -cy);
+  m.font = '700 ' + Math.round(R * .78) + 'px Georgia,"Times New Roman",serif'; m.textAlign = 'center'; m.textBaseline = 'middle';
+  m.fillText('1', cx - R * .12, cy - R * .02);
+  m.lineWidth = 3; m.beginPath(); m.moveTo(cx + R * .33, cy + R * .4); m.quadraticCurveTo(cx + R * .4, cy + R * .06, cx + R * .35, cy - R * .34); m.stroke();
+  for(let k = 0; k < 7; k++){ const yk = cy + R * .28 - k * R * .095, xk = cx + R * .355 - k * .4;
+    [-1, 1].forEach(s => { m.beginPath(); m.ellipse(xk + s * R * .05, yk, R * .042, R * .019, s * .75, 0, 7); m.fill(); }); }
+  m.beginPath(); m.ellipse(cx + R * .345, cy - R * .4, R * .026, R * .05, 0, 0, 7); m.fill();
+  letreiro(m, 'UM REAL DE CADA CEM', cx, cy, R * .7, -Math.PI / 2, 1, Math.round(R * .105));
+  letreiro(m, 'POF 2024-2025', cx, cy, R * .7, Math.PI / 2, -1, Math.round(R * .105));
+  for(let k = 0; k < 2; k++){ const a = k ? Math.PI : 0; m.beginPath(); m.arc(cx + Math.cos(a) * R * .7, cy + Math.sin(a) * R * .7, 2.6, 0, 7); m.fill(); }
+  m.restore();
+  for(let k = 0; k < 72; k++){ const t = k / 72 * 2 * Math.PI; m.beginPath(); m.arc(cx + Math.cos(t) * R * .815, cy + Math.sin(t) * R * .815, 1.5, 0, 7); m.fill(); }   // perolado
+  const mb = document.createElement('canvas'); mb.width = mb.height = S; const mbg = mb.getContext('2d');
+  mbg.filter = 'blur(1.1px)'; mbg.drawImage(mk, 0, 0); mbg.filter = 'none';
+  const md = mbg.getImageData(0, 0, S, S).data;
+  // 2. alturas: borda com chanfro, campo levemente côncavo, relevo, riscos de uso
+  const H = new Float32Array(S * S), reg = new Uint8Array(S * S), Rr = R * .86;
+  for(let y = 0; y < S; y++) for(let x = 0; x < S; x++){
+    const i = y * S + x, dx = x - cx, dy = y - cy, r = Math.hypot(dx, dy);
+    if(r > R + .5){ reg[i] = 0; continue; }
+    let h;
+    if(r > Rr){ const u = (r - Rr) / (R - Rr); h = 7.5 * Math.sin(Math.min(1, u * 1.5) * Math.PI / 2) - (u > .82 ? Math.pow((u - .82) / .18, 2) * 5.5 : 0); reg[i] = 1; }
+    else { h = -1.4 * (1 - (r / Rr) * (r / Rr)) + md[i * 4] / 255 * 3.6; reg[i] = (cor && r < Ri) ? 2 : 1; if(md[i * 4] > 60) reg[i] += 2; }   // 3 e 4: relevo
+    H[i] = h;
+  }
+  if(cor){ for(let y = 0; y < S; y++) for(let x = 0; x < S; x++){ const i = y * S + x, r = Math.hypot(x - cx, y - cy); if(Math.abs(r - Ri) < 1.6) H[i] -= 1.2; } }  // junta da bimetálica
+  for(let k = 0; k < 9; k++){ let x = cx + (aleat() - .5) * R * 1.4, y = cy + (aleat() - .5) * R * 1.4; const a = aleat() * 6.28, L = 8 + aleat() * 40;
+    for(let s = 0; s < L; s++){ const xi = Math.round(x + Math.cos(a) * s), yi = Math.round(y + Math.sin(a) * s), i = yi * S + xi; if(reg[i]) H[i] -= .35; } }
+  // 3. oclusão: o que fica abaixo da média vizinha escurece
+  const hc = document.createElement('canvas'); hc.width = hc.height = S; const hg = hc.getContext('2d'), hd = hg.createImageData(S, S);
+  for(let i = 0; i < S * S; i++){ const q = Math.max(0, Math.min(255, (H[i] + 8) * 14)); hd.data[i * 4] = hd.data[i * 4 + 1] = hd.data[i * 4 + 2] = q; hd.data[i * 4 + 3] = 255; }
+  hg.putImageData(hd, 0, 0); const hb = document.createElement('canvas'); hb.width = hb.height = S; const hbg = hb.getContext('2d');
+  hbg.filter = 'blur(5px)'; hbg.drawImage(hc, 0, 0); const hbd = hbg.getImageData(0, 0, S, S).data;
+  // 4. luz: normais e reflexo de um estúdio (luz principal no alto à esquerda, preenchimento à direita, cúpula)
+  const out = document.createElement('canvas'); out.width = out.height = S; const og = out.getContext('2d'), od = og.createImageData(S, S), o = od.data;
+  const nrm = (a, b, c) => { const l = Math.hypot(a, b, c); return [a / l, b / l, c / l]; };
+  const LK = nrm(-.48, -.58, .66), LF = nrm(.7, .2, .68);
+  let rs_ = 12345; const ruido = () => { rs_ = (rs_ * 1103515245 + 12345) & 0x7fffffff; return rs_ / 0x7fffffff - .5; };
+  for(let y = 1; y < S - 1; y++) for(let x = 1; x < S - 1; x++){
+    const i = y * S + x, rg = reg[i]; if(!rg) continue;
+    const relevo = rg >= 3, rr0 = Math.hypot(x - cx, y - cy), borda = rr0 > Rr;
+    const fr = fosco ? .7 : relevo ? .28 : borda ? .1 : .04;          // aspereza: relevo acetinado, campo e borda polidos
+    let nx = -(H[i + 1] - H[i - 1]) * .55 + ruido() * fr, ny = -(H[i + S] - H[i - S]) * .55 + ruido() * fr, nz = 1;
+    const l = Math.hypot(nx, ny, nz); nx /= l; ny /= l; nz /= l;
+    const rx = 2 * nz * nx, ry = 2 * nz * ny, rz = 2 * nz * nz - 1;
+    const dK = Math.max(0, rx * LK[0] + ry * LK[1] + rz * LK[2]), dF = Math.max(0, rx * LF[0] + ry * LF[1] + rz * LF[2]);
+    const lamb = Math.max(0, nx * LK[0] + ny * LK[1] + nz * LK[2]);
+    // reflexo largo da caixa de luz no metal polido: mais claro no alto à esquerda, escuro embaixo à direita
+    const sx_ = x - (cx - R * .5), sy_ = y - (cy - R * .62), caixa = Math.exp(-(sx_ * sx_ + sy_ * sy_) / (2 * Math.pow(R * .62, 2)));
+    const ao = Math.max(.4, Math.min(1, 1 - (hbd[i * 4] / 14 - 8 - H[i]) * .11));
+    let L;
+    if(relevo) L = .2 + .78 * Math.pow(lamb, 1.4) + .5 * Math.pow(dK, 5) + .18 * Math.pow(dF, 4) + .12 * caixa;
+    else if(borda) L = .1 + 1.15 * Math.pow(dK, 9) + .45 * Math.pow(dF, 8) + .45 * caixa * (rz * .5 + .5) + .12 * lamb;
+    else L = .16 + .82 * caixa + .9 * Math.pow(dK, 30) + .25 * Math.pow(dF, 20);
+    L *= ao; if(fosco) L = .38 + L * .5;
+    L = Math.pow(Math.max(0, L * 1.06), .88);
+    const lt = (rg === 2 || rg === 4) ? lutI : lutE, k = Math.max(0, Math.min(255, Math.round(L * 230))) * 3;
+    o[i * 4] = lt[k]; o[i * 4 + 1] = lt[k + 1]; o[i * 4 + 2] = lt[k + 2];
+    const rr = Math.hypot(x - cx, y - cy); o[i * 4 + 3] = rr > R - .5 ? Math.max(0, (R + .5 - rr)) * 255 : 255;
+  }
+  og.putImageData(od, 0, 0);
+  // pátina: manchas suaves no cobre e no estanho
+  if(tipo === 'cobre' || fosco){ og.save(); og.globalCompositeOperation = 'source-atop';
+    for(let k = 0; k < 6; k++){ const gx = cx + (aleat() - .5) * R * 1.4, gy = cy + (aleat() - .5) * R * 1.4, rr = R * (.15 + aleat() * .25), mg = og.createRadialGradient(gx, gy, 0, gx, gy, rr);
+      mg.addColorStop(0, tipo === 'cobre' ? 'rgba(60,95,75,.10)' : 'rgba(90,80,65,.10)'); mg.addColorStop(1, 'rgba(0,0,0,0)'); og.fillStyle = mg; og.fillRect(0, 0, S, S); }
+    og.restore(); }
+  // 5. composição: sombra, espessura serrilhada e face
+  const cv = document.createElement('canvas'); cv.width = cv.height = S; const g = cv.getContext('2d');
+  sombra(g, cx, cy + T * .5, R, R);
+  const c0 = k => 'rgb(' + lutE[k * 3] + ',' + lutE[k * 3 + 1] + ',' + lutE[k * 3 + 2] + ')';
+  g.save(); g.beginPath(); g.arc(cx, cy + T, R, 0, 7);
+  const lado = g.createLinearGradient(cx - R, 0, cx + R, 0);
+  lado.addColorStop(0, c0(fosco ? 90 : 60)); lado.addColorStop(.3, c0(fosco ? 170 : 200)); lado.addColorStop(.55, c0(fosco ? 130 : 120)); lado.addColorStop(1, c0(fosco ? 70 : 40));
+  g.fillStyle = lado; g.fill(); g.clip(); g.lineWidth = 1.5;
+  for(let x = cx - R; x <= cx + R; x += 3.2){ g.strokeStyle = 'rgba(0,0,0,.28)'; g.beginPath(); g.moveTo(x, cy); g.lineTo(x, cy + T + R); g.stroke();
+    g.strokeStyle = 'rgba(255,255,255,.16)'; g.beginPath(); g.moveTo(x + 1.3, cy); g.lineTo(x + 1.3, cy + T + R); g.stroke(); }
+  g.restore();
+  g.drawImage(out, 0, 0);
+  return comMip(cv);
+}
+// prepara as moedas aos poucos, quando o navegador está ocioso
+function preparaMoedas(){
+  const tipos = new Set(); Object.values(CENAS).forEach(C => (C.p || []).forEach((q, i) => { if(q && q.f === 'm' && q.a > .05) tipos.add(tipoDe('m', q.cor) + '|' + (i % (q.cor === COR.ouro || q.cor === COR.comida || q.cor === COR.fora || q.cor === COR.vazio ? 8 : 4))); }));
+  const fila = [...tipos].filter(k => !SPR[k + '|foto']);
+  const um = prazo => { let n = 0; while(fila.length && (prazo ? prazo.timeRemaining() > 12 : n++ < 1)){ const k = fila.shift(), [t, v] = k.split('|'); SPR[k + '|foto'] = desenhaMoedaFoto(t, +v); }
+    if(fila.length) (window.requestIdleCallback || (f => setTimeout(() => f(null), 30)))(um); };
+  (window.requestIdleCallback || (f => setTimeout(() => f(null), 30)))(um);
+}
+
 function desenhaCasa(tipo, v){
   semente = 501 + v * 613 + tipo.length * 7;
   const cv = document.createElement('canvas'); cv.width = cv.height = SPS; const g = cv.getContext('2d');
@@ -572,8 +695,10 @@ function desenhaCasa(tipo, v){
 }
 function peca(q, a, sx){
   if(a <= .01 || q.r < .3) return; sx = sx == null ? 1 : sx;
-  const k = tipoDe(q.f, q.cor) + '|' + (q.v || 0) % 8 + '|' + ESTILO_COR;
-  const mip = SPR[k] || (SPR[k] = q.f === 'c' ? desenhaCasa(tipoDe(q.f, q.cor), (q.v || 0) % 8) : desenhaMoeda(tipoDe(q.f, q.cor), (q.v || 0) % 8));
+  const tp = tipoDe(q.f, q.cor);
+  let mip;
+  if(q.f === 'm'){ const nv = tp.startsWith('esmalte') ? 4 : 8, k = tp + '|' + (q.v || 0) % nv + '|foto'; mip = SPR[k] || (SPR[k] = desenhaMoedaFoto(tp, (q.v || 0) % nv)); }
+  else { const k = tp + '|' + (q.v || 0) % 8; mip = SPR[k] || (SPR[k] = desenhaCasa(tp, (q.v || 0) % 8)); }
   const esc = q.r * 1.06 / SPR_R, tam = SPS * esc, alvo = tam * DPR;
   let im = mip[0]; for(let j = mip.length - 1; j >= 0; j--) if(mip[j].width >= alvo){ im = mip[j]; break; }
   ctx.globalAlpha = a * (q.cor === COR.vazio || q.cor === COR.casa0 ? .78 : 1);
@@ -706,6 +831,7 @@ function tabelas(){
 tabelas();
 addEventListener('resize', mede); addEventListener('scroll', leRolagem, {passive: true});
 novidade(); contaNumeros();
+setTimeout(preparaMoedas, 2600);
 mede(); leRolagem(); requestAnimationFrame(ts => { relogio = ts; quadro(ts); });
 </script>
 </body>
