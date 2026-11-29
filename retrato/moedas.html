@@ -391,91 +391,133 @@ function sombra(g, cx, cy, rx, ry){
   g.save(); g.filter = 'blur(14px)'; g.fillStyle = 'rgba(60,42,22,.32)'; g.beginPath(); g.ellipse(cx + 12, cy + 22, rx, ry, 0, 0, 7); g.fill(); g.restore();
   g.save(); g.filter = 'blur(3px)'; g.fillStyle = 'rgba(50,34,18,.45)'; g.beginPath(); g.ellipse(cx + 3, cy + 8, rx * .98, ry * .98, 0, 0, 7); g.fill(); g.restore();
 }
-function desenhaMoeda(tipo, v){
+// Estilo das moedas coloridas (grupos de alimentos, arroz/feijão, sem compra). Opções:
+//  esmalte (disco de esmalte no centro) | anod_cet, anod_pol (metal colorido acetinado ou polido)
+//  letra_laca (inicial rebaixada com laca colorida) | letra_patina (inicial em relevo com pátina colorida)
+//  bi_anel (anel colorido, centro de latão) | bi_centro (centro colorido, anel de latão)
+//  desenho_laca (algarismo e espiga com laca) | pontos (anel de pontos esmaltado)
+let ESTILO_COR = 'esmalte';
+const SIGLA = {};                         // cor -> inicial do grupo, preenchido em montaCenas
+function metalDe(c, fosco){
+  const base = mix(c, [205, 175, 100], .18);
+  return {base, claro: mix(base, [255, 255, 255], fosco ? .45 : .62), escuro: mix(base, [0, 0, 0], .58)};
+}
+function desenhaMoeda(tipo, v, opt){
+  opt = opt || {};
   semente = 101 + v * 977 + tipo.length * 31;
   const cv = document.createElement('canvas'); cv.width = cv.height = SPS; const g = cv.getContext('2d');
-  const esm = tipo.startsWith('esmalte') ? hex(tipo.slice(7)) : null, M = METAL[esm ? 'ouro' : tipo], R = SPR_R, cx = SPC, cy = SPY, T = 11;
-  const fosco = tipo === 'estanho', var_ = (aleat() - .5) * 14, B = M.base.map(c => c + var_);
+  const cor = tipo.startsWith('esmalte') ? hex(tipo.slice(7)) : null, est = cor ? (opt.estilo || ESTILO_COR) : '';
+  const rot = opt.rot || (cor ? SIGLA['#' + cor.map(x => x.toString(16).padStart(2, '0')).join('').toUpperCase()] || SIGLA[tipo.slice(7)] : '') || '';
+  const R = SPR_R, cx = SPC, cy = SPY, T = 11;
+  // metal da face (externo) e do miolo (bimetálica)
+  let M = METAL[cor ? 'ouro' : tipo], Mi = null;
+  if(est === 'anod_cet' || est === 'anod_pol') M = metalDe(cor, est === 'anod_cet');
+  if(est === 'bi_anel'){ Mi = METAL.ouro; M = metalDe(cor, false); }
+  if(est === 'bi_centro'){ Mi = metalDe(cor, false); }
+  const MC = cor ? metalDe(cor, false) : null;
+  const fosco = tipo === 'estanho' || est === 'anod_cet', var_ = (aleat() - .5) * 14, B = M.base.map(c => c + var_);
   sombra(g, cx, cy + T * .5, R, R);
-  // espessura com serrilha: o crescente entre a face e o círculo deslocado para baixo
-  g.save(); g.beginPath(); g.arc(cx, cy + T, R, 0, 7); g.fill();
+  g.save(); g.beginPath(); g.arc(cx, cy + T, R, 0, 7);
   const lado = g.createLinearGradient(cx - R, 0, cx + R, 0);
   lado.addColorStop(0, rgb(mix(M.escuro, B, .5))); lado.addColorStop(.35, rgb(mix(B, M.claro, .25))); lado.addColorStop(.7, rgb(B)); lado.addColorStop(1, rgb(M.escuro));
-  g.fillStyle = lado; g.fill(); g.clip();
-  g.lineWidth = 1.6;
+  g.fillStyle = lado; g.fill(); g.clip(); g.lineWidth = 1.6;
   for(let x = cx - R; x <= cx + R; x += 3.4){ g.strokeStyle = rgb(M.escuro, .55); g.beginPath(); g.moveTo(x, cy); g.lineTo(x, cy + T + R); g.stroke();
     g.strokeStyle = rgb(M.claro, .35); g.beginPath(); g.moveTo(x + 1.4, cy); g.lineTo(x + 1.4, cy + T + R); g.stroke(); }
   g.restore();
-  // face
   g.save(); g.beginPath(); g.arc(cx, cy, R, 0, 7); g.clip();
-  const face = g.createLinearGradient(cx - R, cy - R, cx + R, cy + R);
-  face.addColorStop(0, rgb(mix(B, M.claro, .55))); face.addColorStop(.45, rgb(B)); face.addColorStop(1, rgb(mix(B, M.escuro, .55)));
-  g.fillStyle = face; g.fillRect(0, 0, SPS, SPS);
-  if(g.createConicGradient && !fosco){       // brilho anisotrópico de metal escovado
-    const cn = g.createConicGradient(-.6 + v * .4, cx, cy);
-    [[0, .0], [.12, .18], [.25, 0], [.4, .14], [.5, 0], [.62, .2], [.75, 0], [.88, .12], [1, 0]].forEach(([p, a]) => cn.addColorStop(p, 'rgba(255,255,255,' + a + ')'));
-    g.globalCompositeOperation = 'soft-light'; g.fillStyle = cn; g.fillRect(0, 0, SPS, SPS); g.globalCompositeOperation = 'source-over';
-  }
-  // campo rebaixado com linhas concêntricas de torno
+  const pintaFace = (Mx, Bx, r0) => {
+    const face = g.createLinearGradient(cx - R, cy - R, cx + R, cy + R);
+    face.addColorStop(0, rgb(mix(Bx, Mx.claro, .55))); face.addColorStop(.45, rgb(Bx)); face.addColorStop(1, rgb(mix(Bx, Mx.escuro, .55)));
+    g.fillStyle = face; g.beginPath(); g.arc(cx, cy, r0, 0, 7); g.fill();
+    if(g.createConicGradient && !(fosco && Mx === M)){
+      const cn = g.createConicGradient(-.6 + v * .4, cx, cy);
+      [[0, .0], [.12, .18], [.25, 0], [.4, .14], [.5, 0], [.62, .2], [.75, 0], [.88, .12], [1, 0]].forEach(([p, a]) => cn.addColorStop(p, 'rgba(255,255,255,' + a + ')'));
+      g.save(); g.beginPath(); g.arc(cx, cy, r0, 0, 7); g.clip(); g.globalCompositeOperation = 'soft-light'; g.fillStyle = cn; g.fillRect(0, 0, SPS, SPS); g.restore();
+    }
+  };
+  pintaFace(M, B, R);
   const Rc = R * .84;
-  const campo = g.createRadialGradient(cx - R * .2, cy - R * .25, R * .1, cx, cy, Rc);
-  campo.addColorStop(0, rgb(mix(B, M.claro, .3))); campo.addColorStop(1, rgb(mix(B, M.escuro, .25)));
-  g.fillStyle = campo; g.beginPath(); g.arc(cx, cy, Rc, 0, 7); g.fill();
-  g.lineWidth = .7; for(let r = 8; r < Rc; r += 2.6){ g.strokeStyle = rgb(r % 5.2 < 2.6 ? M.claro : M.escuro, fosco ? .025 : .06); g.beginPath(); g.arc(cx, cy, r, 0, 7); g.stroke(); }
-  // borda elevada: chanfro externo claro em cima e escuro embaixo, e o inverso na parede interna
+  const campo = (Mx, Bx, r0) => {
+    const c = g.createRadialGradient(cx - R * .2, cy - R * .25, R * .1, cx, cy, r0);
+    c.addColorStop(0, rgb(mix(Bx, Mx.claro, .3))); c.addColorStop(1, rgb(mix(Bx, Mx.escuro, .25)));
+    g.fillStyle = c; g.beginPath(); g.arc(cx, cy, r0, 0, 7); g.fill();
+    g.lineWidth = .7; for(let r = 8; r < r0; r += 2.6){ g.strokeStyle = rgb(r % 5.2 < 2.6 ? Mx.claro : Mx.escuro, fosco ? .025 : .06); g.beginPath(); g.arc(cx, cy, r, 0, 7); g.stroke(); }
+  };
+  campo(M, B, Rc);
   const aro = g.createLinearGradient(cx - R, cy - R, cx + R, cy + R);
   aro.addColorStop(0, rgb(M.claro)); aro.addColorStop(.5, rgb(B)); aro.addColorStop(1, rgb(M.escuro));
   g.lineWidth = R * .13; g.strokeStyle = aro; g.beginPath(); g.arc(cx, cy, R * .925, 0, 7); g.stroke();
-  const parede = g.createLinearGradient(cx - R, cy - R, cx + R, cy + R);
-  parede.addColorStop(0, rgb(M.escuro, .75)); parede.addColorStop(.5, rgb(B, 0)); parede.addColorStop(1, rgb(M.claro, .8));
-  g.lineWidth = 2.4; g.strokeStyle = parede; g.beginPath(); g.arc(cx, cy, Rc + 1, 0, 7); g.stroke();
+  const parede = (r0, Mx, Bx) => { const p = g.createLinearGradient(cx - R, cy - R, cx + R, cy + R);
+    p.addColorStop(0, rgb(Mx.escuro, .75)); p.addColorStop(.5, rgb(Bx, 0)); p.addColorStop(1, rgb(Mx.claro, .8));
+    g.lineWidth = 2.4; g.strokeStyle = p; g.beginPath(); g.arc(cx, cy, r0, 0, 7); g.stroke(); };
+  parede(Rc + 1, M, B);
   g.lineWidth = 1.4; g.strokeStyle = rgb(M.claro, .7); g.beginPath(); g.arc(cx, cy, R - 1.2, Math.PI * .95, Math.PI * 1.75); g.stroke();
-  // relevo: luz vem do alto à esquerda (claro desloca para cima, escuro para baixo)
+  // miolo de outro metal (bimetálica): disco com junta fina
+  let Mm = M, Bm = B;
+  if(Mi){ const Ri = R * .6; Bm = Mi.base.map(c => c + var_ * .6); Mm = Mi;
+    g.save(); g.beginPath(); g.arc(cx, cy, Ri, 0, 7); g.clip(); pintaFace(Mi, Bm, Ri); campo(Mi, Bm, Ri); g.restore();
+    g.lineWidth = 1.6; g.strokeStyle = 'rgba(30,20,10,.45)'; g.beginPath(); g.arc(cx, cy, Ri, 0, 7); g.stroke();
+    parede(Ri + 2, M, B); }
   let GIRO = 0;
-  const des = (dx, dy) => [dx * Math.cos(-GIRO) - dy * Math.sin(-GIRO), dx * Math.sin(-GIRO) + dy * Math.cos(-GIRO)];   // deslocamento no espaço girado
-  const relevo = (desenho, a) => {
-    g.save(); g.translate(...des(2.4, 2.7)); g.fillStyle = rgb(M.escuro, .7 * a); g.strokeStyle = g.fillStyle; desenho(); g.restore();
-    g.save(); g.translate(...des(-1.6, -1.8)); g.fillStyle = rgb(M.claro, .9 * a); g.strokeStyle = g.fillStyle; desenho(); g.restore();
-    g.save(); const gr = g.createLinearGradient(cx - R, cy - R, cx + R, cy + R); gr.addColorStop(0, rgb(mix(B, M.claro, .62))); gr.addColorStop(1, rgb(mix(B, M.escuro, .08)));
+  const des = (dx, dy) => [dx * Math.cos(-GIRO) - dy * Math.sin(-GIRO), dx * Math.sin(-GIRO) + dy * Math.cos(-GIRO)];
+  const relevo = (desenho, a, Mx, Bx) => {
+    Mx = Mx || M; Bx = Bx || B;
+    g.save(); g.translate(...des(2.4, 2.7)); g.fillStyle = rgb(Mx.escuro, .7 * a); g.strokeStyle = g.fillStyle; desenho(); g.restore();
+    g.save(); g.translate(...des(-1.6, -1.8)); g.fillStyle = rgb(Mx.claro, .9 * a); g.strokeStyle = g.fillStyle; desenho(); g.restore();
+    g.save(); const gr = g.createLinearGradient(cx - R, cy - R, cx + R, cy + R); gr.addColorStop(0, rgb(mix(Bx, Mx.claro, .62))); gr.addColorStop(1, rgb(mix(Bx, Mx.escuro, .08)));
     g.fillStyle = gr; g.strokeStyle = gr; desenho(); g.restore();
   };
-  const ar = fosco ? .45 : 1;
-  relevo(() => { for(let k = 0; k < 24; k++){ const t = k / 24 * 2 * Math.PI - Math.PI / 2; g.beginPath(); g.arc(cx + Math.cos(t) * R * .74, cy + Math.sin(t) * R * .74, 2.6, 0, 7); g.fill(); } }, ar);
-  if(esm){
-    // esmalte no centro, com aro de metal e reflexo de vidro
+  // laca colorida num desenho rebaixado: bordas com sombra invertida e brilho de verniz
+  const laca = desenho => {
+    g.save(); g.translate(...des(-1.8, -2)); g.fillStyle = rgb(M.escuro, .75); g.strokeStyle = g.fillStyle; desenho(); g.restore();
+    g.save(); g.translate(...des(1.4, 1.6)); g.fillStyle = rgb(M.claro, .85); g.strokeStyle = g.fillStyle; desenho(); g.restore();
+    g.save(); const gl = g.createLinearGradient(cx - R * .6, cy - R * .6, cx + R * .6, cy + R * .6);
+    gl.addColorStop(0, rgb(mix(cor, [255, 255, 255], .3))); gl.addColorStop(.5, rgb(cor)); gl.addColorStop(1, rgb(mix(cor, [0, 0, 0], .35)));
+    g.fillStyle = gl; g.strokeStyle = gl; desenho(); g.restore();
+    g.save(); g.globalCompositeOperation = 'source-atop'; g.restore();
+  };
+  const ar = tipo === 'estanho' ? .45 : 1;
+  const pontos = () => { for(let k = 0; k < 24; k++){ const t = k / 24 * 2 * Math.PI - Math.PI / 2; g.beginPath(); g.arc(cx + Math.cos(t) * R * .74, cy + Math.sin(t) * R * .74, est === 'pontos' ? 3.6 : 2.6, 0, 7); g.fill(); } };
+  if(est === 'pontos') laca(pontos); else relevo(pontos, ar);
+  if(est === 'esmalte'){
     const Re = R * .6;
     relevo(() => { g.lineWidth = 5; g.beginPath(); g.arc(cx, cy, Re + 3, 0, 7); g.stroke(); }, 1);
     const ge = g.createRadialGradient(cx - Re * .35, cy - Re * .4, Re * .05, cx, cy, Re);
-    ge.addColorStop(0, rgb(mix(esm, [255, 255, 255], .45))); ge.addColorStop(.6, rgb(esm)); ge.addColorStop(1, rgb(mix(esm, [0, 0, 0], .35)));
+    ge.addColorStop(0, rgb(mix(cor, [255, 255, 255], .45))); ge.addColorStop(.6, rgb(cor)); ge.addColorStop(1, rgb(mix(cor, [0, 0, 0], .35)));
     g.fillStyle = ge; g.beginPath(); g.arc(cx, cy, Re, 0, 7); g.fill();
     g.save(); g.beginPath(); g.arc(cx, cy, Re, 0, 7); g.clip();
-    g.fillStyle = 'rgba(255,255,255,.28)'; g.beginPath(); g.ellipse(cx - Re * .25, cy - Re * .45, Re * .75, Re * .32, -.5, 0, 7); g.fill();
-    for(let k = 0; k < 60; k++){ g.fillStyle = 'rgba(255,255,255,' + (aleat() * .12) + ')'; g.beginPath(); g.arc(cx + (aleat() - .5) * Re * 1.8, cy + (aleat() - .5) * Re * 1.8, aleat() * 1.6, 0, 7); g.fill(); }
-    g.restore();
+    g.fillStyle = 'rgba(255,255,255,.28)'; g.beginPath(); g.ellipse(cx - Re * .25, cy - Re * .45, Re * .75, Re * .32, -.5, 0, 7); g.fill(); g.restore();
+  } else if(est === 'letra_laca' || est === 'letra_patina'){
+    const giro = (aleat() - .5) * .9; GIRO = giro;
+    g.save(); g.translate(cx, cy); g.rotate(giro); g.translate(-cx, -cy);
+    g.font = '700 ' + Math.round(R * (rot.length > 1 ? .62 : .8)) + 'px Georgia,"Times New Roman",serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    const letra = () => g.fillText(rot, cx, cy - R * .06);
+    if(est === 'letra_laca') laca(letra); else relevo(letra, 1, MC, MC.base);
+    g.font = '600 ' + Math.round(R * .15) + 'px Georgia,serif'; relevo(() => g.fillText('2025', cx, cy + R * .5), ar * .9);
+    g.restore(); GIRO = 0;
   } else {
-    // algarismo, espiga e ano em relevo
     const giro = (aleat() - .5) * 1.6; GIRO = giro;
     g.save(); g.translate(cx, cy); g.rotate(giro); g.translate(-cx, -cy);
     g.font = '700 ' + Math.round(R * .82) + 'px Georgia,"Times New Roman",serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    relevo(() => g.fillText('1', cx - R * .16, cy - R * .08), ar);
-    relevo(() => { g.lineWidth = 2.2; g.beginPath(); g.moveTo(cx + R * .36, cy + R * .46); g.quadraticCurveTo(cx + R * .42, cy + R * .1, cx + R * .38, cy - R * .32); g.stroke();
+    const um = () => g.fillText('1', cx - R * .16, cy - R * .08);
+    const espiga = () => { g.lineWidth = 2.2; g.beginPath(); g.moveTo(cx + R * .36, cy + R * .46); g.quadraticCurveTo(cx + R * .42, cy + R * .1, cx + R * .38, cy - R * .32); g.stroke();
       for(let k = 0; k < 6; k++){ const yk = cy + R * .32 - k * R * .11, xk = cx + R * .39;
         [-1, 1].forEach(s => { g.beginPath(); g.ellipse(xk + s * R * .055, yk, R * .045, R * .022, s * .7, 0, 7); g.fill(); }); }
-      g.beginPath(); g.ellipse(cx + R * .38, cy - R * .38, R * .03, R * .055, 0, 0, 7); g.fill(); }, ar);
+      g.beginPath(); g.ellipse(cx + R * .38, cy - R * .38, R * .03, R * .055, 0, 0, 7); g.fill(); };
+    if(est === 'desenho_laca'){ laca(um); laca(espiga); }
+    else { relevo(um, ar, Mm, Bm); relevo(espiga, ar, Mm, Bm); }
     g.font = '600 ' + Math.round(R * .15) + 'px Georgia,serif';
-    relevo(() => g.fillText('2025', cx - R * .12, cy + R * .5), ar * .9);
+    relevo(() => g.fillText('2025', cx - R * .12, cy + R * .5), ar * .9, Mm, Bm);
     g.restore(); GIRO = 0;
   }
-  // uso: riscos finos, poeira e manchas
   for(let k = 0; k < 7; k++){ const r0 = R * (.2 + aleat() * .6), t0 = aleat() * 6.28; g.strokeStyle = rgb(aleat() < .5 ? M.claro : M.escuro, .12 + aleat() * .1); g.lineWidth = .6 + aleat() * .6;
     g.beginPath(); g.arc(cx + (aleat() - .5) * 30, cy + (aleat() - .5) * 30, r0, t0, t0 + .3 + aleat() * .7); g.stroke(); }
   for(let k = 0; k < 900; k++){ const t = aleat() * 6.28, r = Math.sqrt(aleat()) * R; g.fillStyle = aleat() < .5 ? 'rgba(255,255,255,' + aleat() * .1 + ')' : 'rgba(40,25,10,' + aleat() * .09 + ')';
     g.fillRect(cx + Math.cos(t) * r, cy + Math.sin(t) * r, 1.1, 1.1); }
-  if(fosco || tipo === 'cobre'){ for(let k = 0; k < 5; k++){ const mg = g.createRadialGradient(0, 0, 0, 0, 0, R * (.15 + aleat() * .2)); mg.addColorStop(0, tipo === 'cobre' ? 'rgba(70,110,90,.10)' : 'rgba(110,100,85,.12)'); mg.addColorStop(1, 'rgba(0,0,0,0)');
+  if(tipo === 'estanho' || tipo === 'cobre'){ for(let k = 0; k < 5; k++){ const mg = g.createRadialGradient(0, 0, 0, 0, 0, R * (.15 + aleat() * .2)); mg.addColorStop(0, tipo === 'cobre' ? 'rgba(70,110,90,.10)' : 'rgba(110,100,85,.12)'); mg.addColorStop(1, 'rgba(0,0,0,0)');
     g.save(); g.translate(cx + (aleat() - .5) * R * 1.3, cy + (aleat() - .5) * R * 1.3); g.fillStyle = mg; g.fillRect(-R, -R, 2 * R, 2 * R); g.restore(); } }
-  // reflexo especular
   const br = g.createRadialGradient(cx - R * .42, cy - R * .48, 0, cx - R * .42, cy - R * .48, R * .75);
-  br.addColorStop(0, 'rgba(255,255,255,' + (fosco ? .18 : .45) + ')'); br.addColorStop(1, 'rgba(255,255,255,0)');
+  br.addColorStop(0, 'rgba(255,255,255,' + (fosco ? .18 : est === 'anod_pol' ? .55 : .45) + ')'); br.addColorStop(1, 'rgba(255,255,255,0)');
   g.globalCompositeOperation = 'screen'; g.fillStyle = br; g.fillRect(0, 0, SPS, SPS); g.globalCompositeOperation = 'source-over';
   g.restore();
   return comMip(cv);
@@ -519,7 +561,7 @@ function desenhaCasa(tipo, v){
 }
 function peca(q, a){
   if(a <= .01 || q.r < .3) return;
-  const k = tipoDe(q.f, q.cor) + '|' + (q.v || 0) % 8;
+  const k = tipoDe(q.f, q.cor) + '|' + (q.v || 0) % 8 + '|' + ESTILO_COR;
   const mip = SPR[k] || (SPR[k] = q.f === 'c' ? desenhaCasa(tipoDe(q.f, q.cor), (q.v || 0) % 8) : desenhaMoeda(tipoDe(q.f, q.cor), (q.v || 0) % 8));
   const esc = q.r * 1.06 / SPR_R, tam = SPS * esc, alvo = tam * DPR;
   let im = mip[0]; for(let j = mip.length - 1; j >= 0; j--) if(mip[j].width >= alvo){ im = mip[j]; break; }
