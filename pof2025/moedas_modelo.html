@@ -49,6 +49,13 @@ main{position:relative;z-index:10;pointer-events:none}
 .l-cobre{background:radial-gradient(circle at 35% 30%,#F6B68C,#BE6840 55%,#602812)}.l-prata{background:radial-gradient(circle at 35% 30%,#F6F9FC,#B0BAC4 55%,#4E5864)}.l-ouro{background:radial-gradient(circle at 35% 30%,#FFEEAA,#D6A946 55%,#704C16)}
 .capa{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:90px max(20px,6vw) 70px}
 .capa > *{pointer-events:auto;max-width:36rem}
+.selo-novo{display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 18px;padding:8px 14px 8px 12px;border-radius:100px;background:#26211B;color:#F4EFE6;font-size:.86rem;line-height:1.35;box-shadow:0 6px 20px rgba(38,33,27,.18)}
+.selo-novo b{color:#FFD27A;letter-spacing:.08em;text-transform:uppercase;font-size:.78rem}
+.selo-novo strong{color:#fff}
+.pulso{width:9px;height:9px;border-radius:50%;background:#FF7A59;box-shadow:0 0 0 0 rgba(255,122,89,.7);animation:pulso 1.8s infinite}
+@keyframes pulso{0%{box-shadow:0 0 0 0 rgba(255,122,89,.65)}70%{box-shadow:0 0 0 12px rgba(255,122,89,0)}100%{box-shadow:0 0 0 0 rgba(255,122,89,0)}}
+@media (prefers-reduced-motion: reduce){ .pulso{animation:none} }
+.selo-novo.antigo{background:rgba(255,252,247,.85);color:var(--tinta-2)} .selo-novo.antigo b{color:var(--tinta)} .selo-novo.antigo .pulso{display:none}
 .capa h1{font-family:var(--serif);font-weight:400;font-size:clamp(3rem,12vw,7.4rem);line-height:.92;letter-spacing:-.035em;margin:0 0 .22em}
 .capa .lede{font-size:clamp(1.02rem,2.3vw,1.22rem);color:var(--tinta-2);margin:0 0 .7em}
 .capa .lede strong{color:var(--tinta)}
@@ -95,7 +102,7 @@ details{margin:.6em 0} details summary{cursor:pointer;color:var(--tinta-2)}
   <a href="index.html">Retrato</a>
   <a href="aceso.html"><span class="aba-l">Luzes acesas</span><span class="aba-c">Luzes</span></a>
   <a href="prato.html"><span class="aba-l">O prato</span><span class="aba-c">Prato</span></a>
-  <a href="moedas.html" aria-current="page"><span class="aba-l">Cem moedas</span><span class="aba-c">Moedas</span></a>
+  <a href="moedas.html" aria-current="page"><span class="aba-l">Cem moedas<span class="tag-novo" style="display:inline-block;margin-left:5px;padding:1px 6px;border-radius:100px;background:#FF7A59;color:#fff;font-size:.62rem;font-weight:700;letter-spacing:.05em;vertical-align:1px">NOVO</span></span><span class="aba-c">Moedas</span></a>
   <a href="dados.html"><span class="aba-l">De onde vêm os dados</span><span class="aba-c">Dados</span></a>
   <a href="../" class="aba-painel" title="Abrir o painel interativo com todos os dados">Painel <span aria-hidden="true">↗</span></a>
 </nav>
@@ -105,17 +112,19 @@ details{margin:.6em 0} details summary{cursor:pointer;color:var(--tinta-2)}
 
 <main>
 <section class="capa" data-cena="capa">
+  <div class="selo-novo" id="selo-novo"><span class="pulso" aria-hidden="true"></span><b>Acabou de sair</b><span>O IBGE divulgou a POF 2024-2025 em 27 de novembro de 2026, <strong id="ha-dias">há poucos dias</strong></span></div>
   <div class="chapeu">Orçamento das famílias · POF 2024-2025</div>
   <h1>Cem moedas</h1>
   <p class="lede">Para onde vai o orçamento das famílias brasileiras, e quanto dele vai para a comida.</p>
   <p class="lede">Cada moeda é <strong>R$ 1 de cada R$ 100</strong> que uma família gasta no mês com as despesas do dia a dia. A conta é da nova Pesquisa de Orçamentos Familiares do IBGE, cujos primeiros resultados saíram em 27 de novembro de 2026.</p>
+  <p class="lede">É a primeira POF desde a de 2017-2018, e esta página foi feita com os microdados nos dias seguintes à divulgação. Os números que você vai ver são, literalmente, novos.</p>
   <div class="selo"><b>POF 2024-2025</b> 77.292 famílias entrevistadas, em todas as UFs, ao longo de um ano</div>
   <div class="rolar"><i></i>Role para contar as moedas</div>
 </section>
 
 <section class="passo" data-cena="quinze"><div class="cartao">
   <h2>Quinze moedas para a comida</h2>
-  <span class="n c-comida">R$ 15</span>
+  <span class="n c-comida" data-alvo="15" data-pre="R$ ">R$ 15</span>
   <p>De cada R$ 100 de despesa, as famílias brasileiras gastam <strong>R$ 15,20 com alimentação</strong>, em casa e fora dela. É o coeficiente de Engel: 15,2% (intervalo de confiança de 95%, de 15,0% a 15,4%).</p>
   <p>Em 2017-2018, eram 15,3%. Na média do país, a parte da comida no orçamento <strong>quase não mudou</strong> em sete anos. Em reais, são R$ 1.113 por mês por família, ou R$ 416 por pessoa.</p>
   <p class="nota">Despesa aqui é a despesa corrente: consumo, impostos e contribuições do mês, sem a compra de imóveis e o pagamento de dívidas. É a mesma definição do painel.</p>
@@ -125,6 +134,7 @@ details{margin:.6em 0} details summary{cursor:pointer;color:var(--tinta-2)}
   <h2>Quanto menor a renda, mais moedas vão para a comida</h2>
   <p>Agora as famílias estão separadas nas sete faixas de rendimento mensal que o IBGE usa. Cada coluna tem as suas cem moedas.</p>
   <p>Na faixa <strong>até R$ 3.036 por mês</strong> (dois salários mínimos), <strong class="c-comida">22 de cada 100</strong> moedas vão para a comida. Na faixa <strong>acima de R$ 37.950</strong>, são <strong class="c-comida">9</strong>.</p>
+  <p>Para quem vive com até dois salários mínimos, <strong>quase um quarto</strong> de tudo o que se gasta no mês vai para comer.</p>
   <p>É a regularidade observada pelo estatístico alemão Ernst Engel no século XIX: a parte do orçamento gasta com comida cai quando a renda sobe.</p>
 </div></section>
 
@@ -201,6 +211,7 @@ details{margin:.6em 0} details summary{cursor:pointer;color:var(--tinta-2)}
       <a href="prato.html">O prato</a>
     </div>
     <div class="fonte">
+      <p><strong>Dados recém-divulgados:</strong> página feita em 28/11/2026, um dia depois da divulgação da POF 2024-2025 pelo IBGE.</p>
       <p><strong>Fonte:</strong> IBGE, Pesquisa de Orçamentos Familiares 2024-2025, Primeiros Resultados e microdados (27/11/2026); POF 2017-2018, tabelas por UF. Elaboração própria. Intervalos de confiança de 95% pelos 200 pesos de replicação da pesquisa. O texto não arredonda além de uma casa decimal; as moedas, sim.</p>
       <p><strong>Como citar:</strong> Castanho, Bernardo. Painel de Insegurança Alimentar no Brasil. Zenodo, 2026. https://doi.org/10.5281/zenodo.23405765.</p>
       <details><summary>Tabela: coeficiente de Engel por faixa de rendimento (Brasil)</summary><div class="rolavel"><table class="dados" id="t-faixas"></table></div></details>
@@ -396,7 +407,7 @@ function sombra(g, cx, cy, rx, ry){
 //  letra_laca (inicial rebaixada com laca colorida) | letra_patina (inicial em relevo com pátina colorida)
 //  bi_anel (anel colorido, centro de latão) | bi_centro (centro colorido, anel de latão)
 //  desenho_laca (algarismo e espiga com laca) | pontos (anel de pontos esmaltado)
-let ESTILO_COR = 'esmalte';
+let ESTILO_COR = 'bi_centro';
 const SIGLA = {};                         // cor -> inicial do grupo, preenchido em montaCenas
 function metalDe(c, fosco){
   const base = mix(c, [205, 175, 100], .18);
@@ -559,14 +570,19 @@ function desenhaCasa(tipo, v){
   if(viva){ g.fillStyle = 'rgba(255,214,120,.25)'; g.fillRect(jx, jy, jw, jh); }
   return comMip(cv);
 }
-function peca(q, a){
-  if(a <= .01 || q.r < .3) return;
+function peca(q, a, sx){
+  if(a <= .01 || q.r < .3) return; sx = sx == null ? 1 : sx;
   const k = tipoDe(q.f, q.cor) + '|' + (q.v || 0) % 8 + '|' + ESTILO_COR;
   const mip = SPR[k] || (SPR[k] = q.f === 'c' ? desenhaCasa(tipoDe(q.f, q.cor), (q.v || 0) % 8) : desenhaMoeda(tipoDe(q.f, q.cor), (q.v || 0) % 8));
   const esc = q.r * 1.06 / SPR_R, tam = SPS * esc, alvo = tam * DPR;
   let im = mip[0]; for(let j = mip.length - 1; j >= 0; j--) if(mip[j].width >= alvo){ im = mip[j]; break; }
   ctx.globalAlpha = a * (q.cor === COR.vazio || q.cor === COR.casa0 ? .78 : 1);
-  ctx.drawImage(im, q.x - SPC * esc, q.y - SPY * esc, tam, tam);
+  if(Math.abs(sx) > .985){ ctx.drawImage(im, q.x - SPC * esc, q.y - SPY * esc, tam, tam); return; }
+  const kx = Math.max(.08, Math.abs(sx));
+  ctx.save(); ctx.translate(q.x, q.y); ctx.scale(kx, 1); ctx.drawImage(im, -SPC * esc, -SPY * esc, tam, tam); ctx.restore();
+  if(kx < .3 && q.f === 'm'){ const w = q.r * .2 * (1 - kx / .3), gb = ctx.createLinearGradient(q.x - w, 0, q.x + w, 0), c0 = bordaDe(q.cor, q.f);
+    gb.addColorStop(0, 'rgba(60,40,15,.6)'); gb.addColorStop(.5, c0); gb.addColorStop(1, 'rgba(60,40,15,.6)');
+    ctx.fillStyle = gb; ctx.beginPath(); ctx.ellipse(q.x, q.y, Math.max(1, w), q.r * 1.04, 0, 0, 7); ctx.fill(); }
 }
 // fundo de linho, desenhado uma vez
 let FUNDO = null;
@@ -579,28 +595,91 @@ function fundo(){
   for(let k = 0; k < 9000; k++){ g.fillStyle = aleat() < .5 ? 'rgba(255,255,255,.05)' : 'rgba(90,70,40,.035)'; g.fillRect(aleat() * 512, aleat() * 512, 1 + aleat() * 2, 1); }
   return FUNDO = ctx.createPattern(c, 'repeat');
 }
-let relogio = 0, ultimaChave = '';
+let relogio = 0, ultimaChave = '', brilho = {i: -1, t0: -1e9};
+const quica = u => { const n = 7.5625, d = 2.75; if(u < 1 / d) return n * u * u; if(u < 2 / d) return n * (u -= 1.5 / d) * u + .75; if(u < 2.5 / d) return n * (u -= 2.25 / d) * u + .9375; return n * (u -= 2.625 / d) * u + .984375; };
+const sorte = i => { const x = Math.sin(i * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); };
+const lim = v => Math.max(0, Math.min(1, v));
+// cor da lateral da moeda vista de perfil, quando ela gira
+function bordaDe(cor, f){ const t = tipoDe(f, cor); return rgb((METAL[t] || METAL.ouro).base); }
+function sombraChao(x, y, r, alt, a){
+  if(alt < 1.5 || a < .02) return;
+  // sombra esfumada: mais larga e mais clara quanto mais alta a moeda
+  const sx_ = x + alt * .22, sy_ = y + r * .62, rx = r * (1 + Math.min(.6, alt / 160)), gs = ctx.createRadialGradient(sx_, sy_, 0, sx_, sy_, rx);
+  gs.addColorStop(0, 'rgba(58,40,20,' + Math.min(.16, 18 / (alt + 60)) + ')'); gs.addColorStop(1, 'rgba(58,40,20,0)');
+  ctx.globalAlpha = a; ctx.fillStyle = gs; ctx.beginPath(); ctx.ellipse(sx_, sy_, rx, rx * .38, 0, 0, 7); ctx.fill();
+}
 function quadro(ts){
-  // tela parada: nada mudou desde o último quadro, não redesenha
-  const caindo = !REDUZ && ts - relogio < 1700, chave = est.a + '|' + est.b + '|' + est.t.toFixed(4) + '|' + W + 'x' + H + '|' + DPR;
-  if(!caindo && chave === ultimaChave){ requestAnimationFrame(quadro); return; }
-  ultimaChave = chave;
-  const A = CENAS[est.a] || CENAS.capa, B = CENAS[est.b] || A, e = ease(est.t);
+  const parado = est.t < .002 || est.t > .998, cena = CENAS[est.t > .5 ? est.b : est.a] || CENAS.capa;
+  // brilho de luz: de tempos em tempos, uma moeda parada reluz
+  if(!REDUZ && parado && ts - brilho.t0 > 3400 && ts - relogio > 2600){
+    const vis = []; for(let k = 0; k < N; k++){ const q = cena.p[k]; if(q && q.a > .9 && q.f === 'm' && q.r > 4) vis.push(k); }
+    if(vis.length) brilho = {i: vis[Math.floor(sorte(ts) * vis.length)], t0: ts};
+  }
+  const fase = (ts - brilho.t0) / 950, brilhando = fase >= 0 && fase < 1;
+  const caindo = !REDUZ && ts - relogio < 2800, chave = est.a + '|' + est.b + '|' + est.t.toFixed(4) + '|' + W + 'x' + H + '|' + DPR;
+  if(!caindo && !brilhando && chave === ultimaChave){ requestAnimationFrame(quadro); return; }
+  ultimaChave = brilhando ? '' : chave;
+  const A = CENAS[est.a] || CENAS.capa, B = CENAS[est.b] || A, T = est.t;
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.globalAlpha = 1; ctx.fillStyle = fundo(); ctx.fillRect(0, 0, W, H);
-  // capa: as moedas caem e se assentam na primeira vez
-  const queda = REDUZ ? 1 : Math.min(1, (ts - relogio) / 1600);
+  const queda = REDUZ ? 1 : Math.min(1, (ts - relogio) / 2400);
   for(let i = 0; i < N; i++){
     const p = A.p[i], q = B.p[i]; if(!p || !q) continue;
-    let x = p.x + (q.x - p.x) * e, y = p.y + (q.y - p.y) * e, r = p.r + (q.r - p.r) * e, a = p.a + (q.a - p.a) * e;
-    if(est.a === 'capa' && queda < 1 && i < 100){ const atraso = (i % 10) * .03 + Math.floor(i / 10) * .045, u = Math.max(0, Math.min(1, (queda - atraso) / .45)); y = y - (1 - ease(u)) * (H * .7); a *= u; }
-    if(p.cor === q.cor && p.f === q.f) peca({x, y, r, cor: p.cor, f: p.f, v: i}, a);
-    else { peca({x, y, r, cor: p.cor, f: p.f, v: i}, a * (1 - e)); peca({x, y, r, cor: q.cor, f: q.f, v: i}, a * e); }
+    if(p.a < .01 && q.a < .01) continue;
+    // cada moeda parte num instante um pouco diferente: a mudança corre como uma onda
+    const s = sorte(i + 1) * .7 + lim((q.y - palco.y) / Math.max(1, palco.h)) * .3;
+    const u = REDUZ ? (T > .5 ? 1 : 0) : lim((T - s * .42) / .58), e = ease(u);
+    const dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy), muda = p.cor !== q.cor || p.f !== q.f;
+    let x = p.x + dx * e, y = p.y + dy * e, r = p.r + (q.r - p.r) * e, a = p.a + (q.a - p.a) * e, alt = 0, sx = 1;
+    const casa = p.f === 'c' && q.f === 'c';
+    if(!REDUZ && d > 3){ alt = Math.min(95, 16 + d * .3) * 4 * e * (1 - e); sx = casa ? 1 : Math.cos(Math.PI * Math.min(3, 1 + Math.floor(d / 170)) * e); }
+    else if(!REDUZ && muda){ if(casa) r *= 1 + .32 * Math.sin(Math.PI * e); else { alt = 12 * 4 * e * (1 - e); sx = Math.cos(Math.PI * e); } }
+    // capa: as moedas caem girando e quicam até assentar
+    if(est.a === 'capa' && queda < 1 && i < 100){
+      const atraso = (i % 10) * .022 + Math.floor(i / 10) * .05 + sorte(i) * .05, w = lim((queda - atraso) / .5);
+      alt = (1 - quica(w)) * (H * .8); sx = Math.cos(Math.PI * 4 * w); a *= Math.min(1, w * 5);
+    }
+    const de = muda && e > .5 ? q : p;
+    sombraChao(x, y, r, alt, a);
+    peca({x, y: y - alt, r: r * (1 + alt / 520), cor: de.cor, f: de.f, v: i}, a, sx);
+  }
+  // reflexo que passa por uma moeda
+  if(brilhando && brilho.i >= 0){
+    const q = cena.p[brilho.i];
+    if(q){ const k = Math.sin(Math.PI * fase), R0 = q.r * 1.05;
+      ctx.save(); ctx.beginPath(); ctx.arc(q.x, q.y, R0, 0, 7); ctx.clip();
+      const bx = q.x - R0 * 1.6 + fase * R0 * 3.2, gl = ctx.createLinearGradient(bx - R0 * .5, q.y - R0, bx + R0 * .5, q.y + R0);
+      gl.addColorStop(0, 'rgba(255,255,255,0)'); gl.addColorStop(.5, 'rgba(255,250,230,' + (.55 * k) + ')'); gl.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = gl; ctx.fillRect(q.x - R0, q.y - R0, 2 * R0, 2 * R0); ctx.restore();
+      const sx0 = q.x - q.r * .45, sy0 = q.y - q.r * .5, L0 = q.r * 1.1 * k;
+      ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = .9 * k; ctx.strokeStyle = '#FFF8E0'; ctx.lineCap = 'round';
+      [[L0, 1.6], [L0 * .55, 1.1]].forEach(([l, wd], j) => { ctx.lineWidth = wd; ctx.beginPath();
+        const ang = j ? Math.PI / 4 : 0; ctx.moveTo(sx0 - Math.cos(ang) * l, sy0 - Math.sin(ang) * l); ctx.lineTo(sx0 + Math.cos(ang) * l, sy0 + Math.sin(ang) * l);
+        ctx.moveTo(sx0 + Math.sin(ang) * l, sy0 - Math.cos(ang) * l); ctx.lineTo(sx0 - Math.sin(ang) * l, sy0 + Math.cos(ang) * l); ctx.stroke(); });
+      ctx.restore(); }
   }
   ctx.globalAlpha = 1;
-  [[A, 1 - e], [B, e]].forEach(([C, al]) => { if(A === B && C === B) return; if(al < .03) return; ctx.globalAlpha = al; (C.over || []).forEach(o => txt(o.t, o.x, o.y, {f: estreito ? o.f * .85 : o.f, b: o.b, cor: o.cor, al: o.al})); });
+  const eo = ease(T);
+  [[A, 1 - eo], [B, eo]].forEach(([C, al]) => { if(A === B && C === B) return; if(al < .03) return; ctx.globalAlpha = al; (C.over || []).forEach(o => txt(o.t, o.x, o.y, {f: estreito ? o.f * .85 : o.f, b: o.b, cor: o.cor, al: o.al})); });
   if(A === B){ ctx.globalAlpha = 1; (A.over || []).forEach(o => txt(o.t, o.x, o.y, {f: estreito ? o.f * .85 : o.f, b: o.b, cor: o.cor, al: o.al})); }
   ctx.globalAlpha = 1;
   requestAnimationFrame(quadro);
+}
+// número grande do cartão: conta até o valor quando o cartão aparece
+function contaNumeros(){
+  const nums = [...document.querySelectorAll('.n[data-alvo]')];
+  const vai = el => { if(el.dataset.feito) return; el.dataset.feito = '1'; const alvo = +el.dataset.alvo, pre = el.dataset.pre || '', t0 = performance.now();
+    if(REDUZ){ el.textContent = pre + alvo; return; }
+    const passo = ts => { const k = Math.min(1, (ts - t0) / 1100); el.textContent = pre + Math.round(alvo * (1 - Math.pow(1 - k, 3))); if(k < 1) requestAnimationFrame(passo); }; requestAnimationFrame(passo); };
+  if('IntersectionObserver' in window){ const io = new IntersectionObserver(es => es.forEach(x => { if(x.isIntersecting) vai(x.target); }), {threshold: .6}); nums.forEach(n => io.observe(n)); }
+  else nums.forEach(vai);
+}
+// há quantos dias o IBGE divulgou a POF
+function novidade(){
+  const el = $('ha-dias'), sel = $('selo-novo'); if(!el) return;
+  const pub = new Date(2026, 10, 27), hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+  const dias = Math.round((hoje - pub) / 864e5);
+  el.textContent = dias <= 0 ? 'hoje' : dias === 1 ? 'ontem' : 'há ' + dias + ' dias';
+  if(dias > 60 && sel){ sel.querySelector('b').textContent = 'Nova POF'; sel.classList.add('antigo'); }
 }
 // dica sobre o mapa
 function dicaMapa(ev){
@@ -626,6 +705,7 @@ function tabelas(){
 }
 tabelas();
 addEventListener('resize', mede); addEventListener('scroll', leRolagem, {passive: true});
+novidade(); contaNumeros();
 mede(); leRolagem(); requestAnimationFrame(ts => { relogio = ts; quadro(ts); });
 </script>
 </body>
