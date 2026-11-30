@@ -208,6 +208,12 @@ body.print #bar,body.print #pageno{display:none}
 .facts3 b{display:block;font:400 48px/1.05 var(--serif);color:var(--ink);margin-bottom:8px}
 .facts3 span{font-size:20px;line-height:1.4;color:var(--ink2)}
 
+#presfb{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:9999;display:none;background:#141A24;color:#E9E4DA;border:2px solid #F2925E;border-radius:18px;padding:28px 34px;font:500 20px/1.45 var(--sans,system-ui);text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.6);max-width:640px}
+#presfb.show{display:block}
+#presfb #presfb-msg{font-weight:700;font-size:22px;margin-bottom:14px}
+#presfb a{display:inline-block;margin:6px 0 12px;padding:14px 22px;border-radius:12px;background:#F2925E;color:#141A24;font-weight:700;text-decoration:none}
+#presfb .sm{font-size:16px;color:#9aa3b0}
+#presfb button{margin-top:14px;background:none;border:1px solid #4A5870;color:#9aa3b0;border-radius:8px;padding:6px 14px;font:inherit;font-size:15px;cursor:pointer}
 @media (prefers-reduced-motion: reduce){
   .slide,.frag,.nav3 span{transition-duration:.01s!important;transition-delay:0s!important}
   .slide.active .a,.slide.active .photo.a{animation:none!important}
@@ -1402,15 +1408,25 @@ function renderNotes(){ const n=$('#notes'); if(!n.classList.contains('show'))re
   n.innerHTML=`<div class="hd"><b>${label(state.i)}. ${m?esc(m.title):''}</b><span>${m&&m.t?'previsto '+mss(m.t):''}</span><span>etapa ${state.f}/${maxF[state.i]}</span></div>`+noteHTML(state.i,state.f); }
 function toast(msg,ms=5000){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('show'),ms) }
 
+/* plano B do apresentador: abrir as notas numa aba comum (sincroniza por mensagem entre abas) */
+function presURL(){ return location.href.split('#')[0].split('?')[0]+'#presenter' }
+function openPresTab(e){ if(e) e.preventDefault(); let w=null; try{ w=window.open(presURL(),'_blank') }catch(_){}
+  if(w){ presWin=w; setTimeout(broadcast,800); setTimeout(broadcast,2000) } else if(e){ const a=document.createElement('a'); a.href=presURL(); a.target='_blank'; a.rel='noopener'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(broadcast,1500); setTimeout(broadcast,3000) }
+  $('#presfb').classList.remove('show') }
+function presFallback(blocked){ const p=$('#presfb'); $('#presfb-msg').textContent=blocked?'O navegador bloqueou a janela do apresentador.':'Notas do apresentador'; p.classList.add('show') }
+(function(){ const d=document.createElement('div'); d.id='presfb';
+  d.innerHTML='<div id="presfb-msg"></div><a href="#" id="presfb-go">Abrir as notas numa nova aba</a><div class="sm">A aba de notas fica sincronizada com esta. No Meet, compartilhe só esta aba (a dos slides).</div><button id="presfb-x" type="button">fechar</button>';
+  document.body.appendChild(d); $('#presfb-go').addEventListener('click',openPresTab); $('#presfb-x').addEventListener('click',e=>{e.stopPropagation();d.classList.remove('show')}); })();
 /* ajuda (numeração das reservas calculada) */
 $('#helpbox').innerHTML=`<div style="font:600 22px var(--sans);margin-bottom:12px;color:#fff">Atalhos</div>
   <div><kbd>→</kbd><kbd>Espaço</kbd><kbd>PgDn</kbd> avançar · <kbd>←</kbd><kbd>PgUp</kbd> voltar</div>
-  <div><kbd>P</kbd> abrir a janela do apresentador (notas, cronômetro e prévia)</div>
+  <div><kbd>P</kbd> abrir a janela do apresentador (notas, cronômetro e prévia) · se não abrir: <a href="#" id="help-prestab" style="color:#F2925E">abrir as notas numa nova aba</a></div>
   <div><kbd>N</kbd> notas e <kbd>T</kbd> cronômetro nesta tela: <b style="color:#F2925E">só para ensaio</b> (aparecem para quem vê esta aba)</div>
   <div><kbd>S</kbd> iniciar/pausar cronômetro · <kbd>R</kbd> zerar · <kbd>B</kbd> tela preta · <kbd>F</kbd> tela cheia</div>
   <div>número + <kbd>Enter</kbd> ir para o slide (${MAIN+1} a ${MAIN+META.reserva.length}: reservas A a ${RES_LETTERS[META.reserva.length-1]})</div>
   <div style="margin-top:10px;color:#9aa3b0">Clique também avança (borda esquerda volta). <kbd>?</kbd> fecha esta ajuda.</div>`;
 
+$('#help-prestab')&&$('#help-prestab').addEventListener('click',e=>{e.stopPropagation();openPresTab(e)});
 /* sincronização com o apresentador (postMessage; funciona em file://) */
 let presWin=null; const BC=('BroadcastChannel' in window)?new BroadcastChannel('qualif-deck-v2'):null;
 function payload(){ return {type:'state',i:state.i,f:state.f,maxF:maxF[state.i],T:{running:T.running,acc:now(),enterAt:T.enterAt[state.i]??now()}} }
@@ -1472,14 +1488,14 @@ document.addEventListener('keydown',e=>{ if(PRESENTER||PRINT||MIRROR)return; con
   else if(k==='b'||k==='B'||k==='.')$('#blackout').classList.toggle('show');
   else if(k==='f'||k==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}
   else if(k==='p'||k==='P'){ if(presWin&&!presWin.closed){presWin.focus(); return}
-    presWin=window.open(location.href.split('#')[0].split('?')[0]+'#presenter','apresentador','width=1400,height=860');
-    if(!presWin) toast('O navegador bloqueou a janela do apresentador. Permita pop-ups para este arquivo e aperte P de novo.',8000);
+    presWin=window.open(presURL(),'apresentador','width=1400,height=860');
+    if(!presWin) presFallback(true);
     else { setTimeout(broadcast,800); setTimeout(broadcast,2000) } }
   else if(k==='?'||k==='h'||k==='H')$('#help').classList.toggle('show');
   else if(k==='Escape'){$('#help').classList.remove('show');$('#blackout').classList.remove('show')}
 });
 // clique avança, exceto o clique que só devolve o foco à aba (evita pular slide sem querer no Meet)
-document.addEventListener('click',e=>{ if(PRESENTER||PRINT||MIRROR)return; if(e.target.closest('#notes,#help,#toast'))return; if(performance.now()-focusAt<400)return; if(e.clientX<innerWidth*0.15)prev(); else next(); });
+document.addEventListener('click',e=>{ if(PRESENTER||PRINT||MIRROR)return; if(e.target.closest('#notes,#help,#toast,#presfb'))return; if(performance.now()-focusAt<400)return; if(e.clientX<innerWidth*0.15)prev(); else next(); });
 let tx=null; document.addEventListener('touchstart',e=>tx=e.touches[0].clientX,{passive:true}); document.addEventListener('touchend',e=>{if(tx==null)return; const dx=e.changedTouches[0].clientX-tx; if(Math.abs(dx)>50)(dx<0?next:prev)(); tx=null});
 
 /* início */
