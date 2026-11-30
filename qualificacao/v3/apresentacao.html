@@ -129,6 +129,22 @@ body.presenter #pres{display:grid;position:fixed;inset:0;grid-template-columns:1
 #pres .amatch p{font:19px/1.5 var(--sans);color:#F1EDE7;margin-bottom:8px}
 #pres .amatch .mt{font-size:15px;color:#9aa3b0}
 #pres .amatch .ev{font-size:15px;color:#E7A09A}
+#pres .arglog{background:#0B1018;border:1px solid #2c3748;border-radius:10px;padding:8px 10px;max-height:26vh;min-height:90px;overflow:auto}
+#pres .arglog .seg{display:flex;gap:10px;align-items:baseline;padding:6px 4px;border-bottom:1px solid #1c2534;font:18px/1.45 var(--sans);color:#F1EDE7}
+#pres .arglog .seg.old{opacity:.45}
+#pres .arglog .seg.live{color:#9aa3b0;font-style:italic}
+#pres .arglog .tm{font:13px var(--sans);color:#8994a3;flex:none;font-variant-numeric:tabular-nums}
+#pres .arglog .tx{flex:1}
+#pres .arglog .seg button{flex:none;background:#1a2333;border:1px solid #2c3748;color:#FFC59E;border-radius:8px;padding:3px 9px;font:600 13px var(--sans);cursor:pointer}
+#pres .argk{font:600 13px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:#8994a3}
+#pres .argbtns .pri{background:#F2925E;border-color:#F2925E;color:#141A24}
+#pres .argbtns .pri2{background:#7FC8A6;border-color:#7FC8A6;color:#141A24}
+#pres .argbtns button:disabled{opacity:.4;cursor:default}
+#pres .arg{overflow:hidden}
+#pres .arg>*{flex:none}
+#pres #arg-res{flex:1 1 auto;min-height:0;overflow:auto;padding-right:4px}
+#pres .arglog{max-height:20vh}
+#pres .arg textarea{min-height:88px}
 #pres .right{display:flex;flex-direction:column;gap:14px;min-height:0}
 #pres .box2{background:#121925;border:1px solid #232d3c;border-radius:14px;padding:16px 20px}
 #pres .box2 h4{font:600 13px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:#8994a3;margin-bottom:8px}
@@ -1065,9 +1081,12 @@ table.tb td:first-child{color:var(--ink)}
     <div class="ptabs"><button type="button" class="on" data-tab="notas">Notas</button><button type="button" data-tab="arg">Arguição simulada (ensaio)</button></div>
     <div class="cur" id="pt-cur"><h3 id="pt-sec"></h3><div class="pnotes" id="pt-notes"></div></div>
     <div class="cur arg" id="pt-arg" hidden>
-      <div class="argtop"><textarea id="arg-q" rows="3" placeholder="Digite ou dite a pergunta da banca. As respostas preparadas do guia aparecem abaixo."></textarea>
-        <div class="argbtns"><button type="button" id="arg-mic">🎤 Ouvir (ditado)</button><button type="button" id="arg-clear">Limpar</button><a id="arg-ai" href="https://claude.ai/artifact/42i3rrf9uQYWWhHUnTZArE" target="_blank" rel="noopener">Esboço com IA (claude.ai) ↗</a></div>
-        <div class="argst" id="arg-st">Busca no guia de perguntas, sem internet. O ditado usa o reconhecimento de voz do Chrome.</div></div>
+      <div class="argbtns"><button type="button" id="arg-tab">🔊 Ouvir o Meet (áudio da aba)</button><button type="button" id="arg-mic">🎤 Ouvir pelo microfone</button><button type="button" id="arg-stop" disabled>■ Parar</button></div>
+      <div class="argst" id="arg-st">Para ouvir o Meet: clique em "Ouvir o Meet", escolha a aba do Meet e marque "Compartilhar áudio da guia".</div>
+      <div class="arglog" id="arg-log"></div>
+      <div class="argk">Pergunta atual (preenchida sozinha; você pode corrigir)</div>
+      <textarea id="arg-q" rows="3" placeholder="A pergunta transcrita aparece aqui."></textarea>
+      <div class="argbtns"><button type="button" class="pri" id="arg-go">Responder (guia)</button><a href="#" class="pri2" id="arg-ai">Responder com IA ↗</a><button type="button" id="arg-new">Nova pergunta</button></div>
       <div id="arg-res"></div>
     </div>
     <div class="btns"><button data-c="prev">◀ Voltar</button><button data-c="next">Avançar ▶</button><button data-c="timer">Iniciar/pausar cronômetro (S)</button><button data-c="reset">Zerar</button><button data-c="black">Tela preta (B)</button><span class="goto" id="pt-goto">número + Enter: ir para o slide</span></div>
@@ -1474,20 +1493,24 @@ function presTick(){ if(!PS) return; const run=PS.T.running; const e=PS.T.acc+(r
   const dd=$('#pt-delta'); if(m){ const delta=(PS.T.enterAt-plannedStart[i]*1000)+Math.max(0,inSlide-m.t*1000); const s=Math.round(delta/1000);
     dd.textContent= Math.abs(s)<10?'em dia': (s>0?'+'+mmss(delta)+' atrasado':mmss(-delta)+' adiantado'); dd.className=Math.abs(s)<10?'':(s>0?'neg':'pos'); } else {dd.textContent='reserva'; dd.className=''}
   if(!run) $('#pt-total').textContent+= e===0?' · aperte S':' (parado)'; }
-/* arguição simulada (ensaio): busca local no guia + ditado do Chrome */
+/* arguição simulada (ensaio): ouve o Meet (áudio da aba) ou o microfone, transcreve em trechos,
+   busca no guia e manda a pergunta para a página com IA no claude.ai */
 function initArg(){
+  const AI_URL='https://claude.ai/artifact/42i3rrf9uQYWWhHUnTZArE';
   const tabs=$$('#pres .ptabs button');
-  const show=w=>{ tabs.forEach(b=>b.classList.toggle('on',b.dataset.tab===w)); $('#pt-cur').hidden=(w!=='notas'); $('#pt-arg').hidden=(w!=='arg'); if(w==='arg') $('#arg-q').focus() };
+  const show=w=>{ tabs.forEach(b=>b.classList.toggle('on',b.dataset.tab===w)); $('#pt-cur').hidden=(w!=='notas'); $('#pt-arg').hidden=(w!=='arg') };
   tabs.forEach(b=>b.onclick=()=>show(b.dataset.tab));
+
+  /* ---- busca no guia ---- */
   const STOP=new Set('a o e de da do das dos em no na nos nas um uma uns umas que se por para com como mais mas ou ao aos à às é foi ser são isso esse essa este esta você voce sua seu suas seus eu me minha meu não nao sim muito pouco qual quais quando onde porque por que pra pelo pela pelos pelas há tem ter já então assim também entre sobre sem foram está estão era isto aquilo lhe gostaria queria pergunta perguntar acho trabalho dissertação'.split(' '));
   const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9,\s]/g,' ');
   const toks=s=>norm(s).split(/\s+/).filter(w=>w.length>2&&!STOP.has(w)).map(w=>w.slice(0,6));
   const IDXG=(META.guia||[]).map(it=>({it,qT:new Set(toks(it.q)),aT:new Set(toks(it.a+' '+it.n+' '+it.b))}));
-  const res=$('#arg-res'), q=$('#arg-q');
-  function render(){
+  const res=$('#arg-res'), q=$('#arg-q'), st=$('#arg-st'), log=$('#arg-log');
+  function renderGuide(){
     const T=[...new Set(toks(q.value))]; res.replaceChildren();
     const m= T.length<2?[]:IDXG.map(r=>{let s=0; for(const w of T){ if(r.qT.has(w)) s+=3; else if(r.aT.has(w)) s+=1 } return {r,s}}).filter(x=>x.s>=4).sort((a,b)=>b.s-a.s).slice(0,3);
-    if(!m.length){ const p=document.createElement('p'); p.className='argst'; p.textContent=q.value.trim()?'Nenhuma pergunta parecida no guia. Responda pelo que está na dissertação e diga com clareza o que não sabe.':'As perguntas parecidas do guia aparecem aqui.'; res.append(p); return }
+    if(!m.length){ const p=document.createElement('p'); p.className='argst'; p.textContent=q.value.trim()?'Nenhuma pergunta parecida no guia. Use "Responder com IA" ou responda pelo que está na dissertação.':'As respostas preparadas do guia aparecem aqui conforme a pergunta é transcrita.'; res.append(p); return }
     for(const {r} of m){ const it=r.it, d=document.createElement('div'); d.className='amatch';
       const h=document.createElement('h5'); h.textContent=it.q;
       const a=document.createElement('p'); a.textContent=it.a;
@@ -1495,20 +1518,83 @@ function initArg(){
       const x=document.createElement('p'); x.className='ev'; x.textContent='Evitar: '+it.x;
       d.append(h,a,n,x); res.append(d) }
   }
-  q.addEventListener('input',render);
-  $('#arg-clear').onclick=()=>{ q.value=''; render(); q.focus() };
-  const SR=window.SpeechRecognition||window.webkitSpeechRecognition; const mic=$('#arg-mic'), st=$('#arg-st'); let listener=null, base='';
-  if(!SR){ mic.title='Este navegador não tem ditado; use o Chrome.' }
-  mic.onclick=()=>{
-    if(!SR){ st.textContent='Ditado indisponível neste navegador: use o Chrome, ou digite a pergunta.'; return }
-    if(listener){ listener.stop(); return }
-    listener=new SR(); listener.lang='pt-BR'; listener.continuous=true; listener.interimResults=true; base=q.value?q.value.trim()+' ':'';
-    listener.onresult=e=>{ let fin='', tmp=''; for(let k=0;k<e.results.length;k++){ const r=e.results[k]; if(r.isFinal) fin+=r[0].transcript+' '; else tmp+=r[0].transcript } q.value=base+fin+tmp; render() };
-    listener.onerror=e=>{ st.textContent= e.error==='not-allowed'?'O Chrome não deu acesso ao microfone. Clique no ícone à esquerda do endereço e permita o microfone.':'O ditado parou ('+e.error+'). Clique de novo para retomar.' };
-    listener.onend=()=>{ listener=null; mic.classList.remove('rec'); mic.textContent='🎤 Ouvir (ditado)' };
-    try{ listener.start(); mic.classList.add('rec'); mic.textContent='■ Parar ditado'; st.textContent='Ouvindo… A transcrição aparece acima, e as respostas do guia, abaixo.' }catch(err){ listener=null; st.textContent='Não foi possível iniciar o ditado.' }
-  };
-  render();
+
+  /* ---- transcrição em trechos ---- */
+  const segs=[]; let cut=0, lastFinalAt=0, partial='', manual=false;
+  const GAP=2500;
+  const hhmm=()=>new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  function renderLog(){
+    log.replaceChildren();
+    segs.forEach((s,k)=>{ const d=document.createElement('div'); d.className='seg'+(k<cut?' old':'');
+      const t=document.createElement('span'); t.className='tm'; t.textContent=s.t;
+      const x=document.createElement('span'); x.className='tx'; x.textContent=s.text;
+      const b=document.createElement('button'); b.type='button'; b.textContent='Responder a este'; b.onclick=()=>{ q.value=s.text; manual=true; renderGuide(); respond(false) };
+      d.append(t,x,b); log.append(d) });
+    if(partial){ const d=document.createElement('div'); d.className='seg live'; d.textContent=partial; log.append(d) }
+    if(!segs.length&&!partial){ const p=document.createElement('p'); p.className='argst'; p.textContent='A transcrição aparece aqui, em trechos separados pelas pausas.'; log.append(p) }
+    log.scrollTop=log.scrollHeight;
+  }
+  function syncQuestion(){ if(manual) return; q.value=segs.slice(cut).map(s=>s.text).join(' ').trim(); renderGuide() }
+  function addFinal(text){ text=text.trim(); if(!text) return; const now=Date.now();
+    if(segs.length>cut && now-lastFinalAt<GAP) segs[segs.length-1].text+=' '+text; else segs.push({t:hhmm(),text});
+    lastFinalAt=now; renderLog(); syncQuestion() }
+
+  /* ---- reconhecimento: aba do Meet ou microfone, com reinício automático ---- */
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  let listener=null, running=false, mode=null, track=null, stream=null;
+  const bTab=$('#arg-tab'), bMic=$('#arg-mic'), bStop=$('#arg-stop');
+  function ui(){ bTab.classList.toggle('rec',running&&mode==='tab'); bMic.classList.toggle('rec',running&&mode==='mic'); bStop.disabled=!running }
+  function startRec(){
+    listener=new SR(); listener.lang='pt-BR'; listener.continuous=true; listener.interimResults=true;
+    listener.onresult=e=>{ let tmp=''; for(let k=e.resultIndex;k<e.results.length;k++){ const r=e.results[k]; if(r.isFinal) addFinal(r[0].transcript); else tmp+=r[0].transcript } partial=tmp; renderLog() };
+    listener.onerror=e=>{ if(e.error==='no-speech'||e.error==='aborted') return;
+      if(e.error==='not-allowed'||e.error==='service-not-allowed'){ st.textContent='O Chrome não deixou transcrever. Permita o microfone no ícone à esquerda do endereço.'; stopAll(); return }
+      if(e.error==='network'){ st.textContent='A transcrição precisa de internet (o Chrome usa o serviço de voz do Google). Tentando de novo…'; return }
+      st.textContent='A transcrição oscilou ('+e.error+'). Retomando…' };
+    listener.onend=()=>{ partial=''; if(running){ if(mode==='tab'&&(!track||track.readyState==='ended')){ st.textContent='O compartilhamento do áudio do Meet terminou.'; stopAll(); return } setTimeout(()=>{ if(running) try{ startRec() }catch(_){ } },250) } };
+    if(mode==='tab') listener.start(track); else listener.start();
+  }
+  async function startTab(){
+    if(!SR){ st.textContent='Este navegador não transcreve. Use o Google Chrome atualizado.'; return }
+    if(running) stopAll();
+    try{
+      stream=await navigator.mediaDevices.getDisplayMedia({video:true,audio:true,selfBrowserSurface:'exclude',systemAudio:'include'});
+    }catch(err){ st.textContent='Compartilhamento cancelado. Clique de novo e escolha a aba do Meet, com "Compartilhar áudio da guia" marcado.'; return }
+    track=stream.getAudioTracks()[0];
+    stream.getVideoTracks().forEach(v=>v.stop());
+    if(!track){ stream.getTracks().forEach(t=>t.stop()); st.textContent='Sem áudio: na janela do Chrome, escolha a aba do Meet e marque "Compartilhar áudio da guia".'; return }
+    track.onended=()=>{ if(running&&mode==='tab'){ st.textContent='O compartilhamento do áudio do Meet terminou.'; stopAll() } };
+    mode='tab'; running=true;
+    try{ startRec() }catch(err){ running=false; stream.getTracks().forEach(t=>t.stop()); st.textContent='Este Chrome não transcreve o áudio de uma aba (precisa da versão 135 ou mais nova). Atualize o Chrome ou use "Ouvir pelo microfone".'; ui(); return }
+    st.textContent='Ouvindo o áudio da aba do Meet. Fale normalmente; a transcrição segue sozinha.'; ui();
+  }
+  function startMic(){
+    if(!SR){ st.textContent='Este navegador não transcreve. Use o Google Chrome.'; return }
+    if(running) stopAll();
+    mode='mic'; running=true;
+    try{ startRec() }catch(err){ running=false; st.textContent='Não foi possível ligar o microfone.'; ui(); return }
+    st.textContent='Ouvindo pelo microfone. Sem fone de ouvido, ele capta a banca pelo alto-falante.'; ui();
+  }
+  function stopAll(){ running=false; try{ listener&&listener.stop() }catch(_){ } listener=null; if(stream){ stream.getTracks().forEach(t=>t.stop()); stream=null } track=null; partial=''; renderLog(); ui() }
+  bTab.onclick=startTab; bMic.onclick=startMic; bStop.onclick=()=>{ stopAll(); st.textContent='Escuta parada.' };
+
+  /* ---- responder ---- */
+  let aiWin=null;
+  async function respond(withAI){
+    const text=q.value.trim(); if(!text){ st.textContent='Ainda não há pergunta transcrita.'; return }
+    renderGuide(); res.scrollTop=0;
+    let copied=false; try{ await navigator.clipboard.writeText(text); copied=true }catch(_){ }
+    if(withAI){
+      if(aiWin&&!aiWin.closed){ try{ aiWin.focus() }catch(_){ } } else { aiWin=window.open(AI_URL,'arguicao-ia') }
+      st.textContent= copied?'Pergunta copiada. Na página com IA, aperte Ctrl+V (Cmd+V no Mac) e a resposta começa.':'Não deu para copiar sozinho: selecione a pergunta, copie e cole na página com IA.';
+    } else st.textContent= copied?'Respostas do guia abaixo. A pergunta também foi copiada, se quiser colar na página com IA.':'Respostas do guia abaixo.';
+    cut=segs.length; manual=false; renderLog();
+  }
+  $('#arg-go').onclick=()=>respond(false);
+  $('#arg-ai').onclick=e=>{ e.preventDefault(); respond(true) };
+  $('#arg-new').onclick=()=>{ cut=segs.length; manual=false; q.value=''; renderLog(); renderGuide(); st.textContent='Pronto para a próxima pergunta.' };
+  q.addEventListener('input',()=>{ manual=true; renderGuide() });
+  renderLog(); renderGuide();
 }
 function initPresenter(){ document.body.classList.add('presenter'); document.title='Apresentador (só para você) · '+document.title;
   const mf=$('#pt-mirror'); mf.src=location.href.split('#')[0].split('?')[0]+'#mirror'; mf.onload=()=>{lastMir=''; PS&&presRender(PS)};
