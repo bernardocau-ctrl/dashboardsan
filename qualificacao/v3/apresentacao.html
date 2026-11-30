@@ -1086,7 +1086,7 @@ table.tb td:first-child{color:var(--ink)}
       <div class="arglog" id="arg-log"></div>
       <div class="argk">Pergunta atual (preenchida sozinha; você pode corrigir)</div>
       <textarea id="arg-q" rows="3" placeholder="A pergunta transcrita aparece aqui."></textarea>
-      <div class="argbtns"><button type="button" class="pri" id="arg-go">Responder (guia)</button><a href="#" class="pri2" id="arg-ai">Responder com IA ↗</a><button type="button" id="arg-new">Nova pergunta</button></div>
+      <div class="argbtns"><a href="#" class="pri" id="arg-ai">Responder com IA (pensado) ↗</a><button type="button" id="arg-go">Ver no guia</button><button type="button" id="arg-new">Nova pergunta</button></div>
       <div id="arg-res"></div>
     </div>
     <div class="btns"><button data-c="prev">◀ Voltar</button><button data-c="next">Avançar ▶</button><button data-c="timer">Iniciar/pausar cronômetro (S)</button><button data-c="reset">Zerar</button><button data-c="black">Tela preta (B)</button><span class="goto" id="pt-goto">número + Enter: ir para o slide</span></div>
@@ -1587,7 +1587,7 @@ function initArg(){
     if(withAI){
       if(aiWin&&!aiWin.closed){ try{ aiWin.focus() }catch(_){ } } else { aiWin=window.open(AI_URL,'arguicao-ia') }
       st.textContent= copied?'Pergunta copiada. Na página com IA, aperte Ctrl+V (Cmd+V no Mac) e a resposta começa.':'Não deu para copiar sozinho: selecione a pergunta, copie e cole na página com IA.';
-    } else st.textContent= copied?'Respostas do guia abaixo. A pergunta também foi copiada, se quiser colar na página com IA.':'Respostas do guia abaixo.';
+    } else st.textContent= copied?'Respostas preparadas do guia abaixo. Para uma resposta pensada, use "Responder com IA".':'Respostas do guia abaixo.';
     cut=segs.length; manual=false; renderLog();
   }
   $('#arg-go').onclick=()=>respond(false);
