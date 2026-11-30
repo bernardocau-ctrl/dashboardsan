@@ -5,6 +5,8 @@ Produto técnico: Painel de Insegurança Alimentar no Brasil (este repositório)
 
 ## Artigos, registros e preprints
 
+Índice completo com links: `docs/planos/README.md`.
+
 | Trabalho | Situação | Onde |
 | --- | --- | --- |
 | Correlação ecológica por UF entre a participação de ultraprocessados na aquisição domiciliar e a insegurança alimentar | Submetido à revista Global Food Security (Elsevier) em 09/2026, segundo o registro do OSF abaixo | Conferir o número da submissão com o autor |
