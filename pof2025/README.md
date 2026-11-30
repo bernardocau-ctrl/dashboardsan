@@ -76,3 +76,15 @@ EBIA à pessoa de referência de cada UC).
 `estimativas.py` usa os 200 pesos bootstrap (`REP_POF_1` a `REP_POF_200`) com erro-padrão
 `sqrt(soma((t_r - t)^2) / 200)`. O dicionário remete a uma nota técnica que não veio na documentação liberada; se ela
 indicar outro divisor, basta mudar `DIVISOR` (a troca de 200 por 199 altera o erro-padrão em 0,25%).
+
+## Dia D da EBIA
+
+`ebia.py` classifica a EBIA (14 perguntas; pontos de corte com e sem morador menor de 18 anos) e estima com
+linearização de Taylor (estrato e UPA) na POF 2017-2018, que não tem pesos replicados. Validação:
+`python3 -I ebia.py validar <pasta com CONDICOES_VIDA.txt e MORADOR.txt de 2017-2018>` reproduz a IA total
+publicada (36,73%, IC95% 35,96 a 37,51).
+
+`dia_d.py` roda o plano pré-registrado assim que o IBGE liberar o módulo de condições de vida da POF 2024-2025:
+lê o layout do programa de leitura R, acha as 14 perguntas no dicionário, junta a EBIA à base de famílias e grava
+prevalências (Brasil, regiões, UFs, 9 fatores), orçamento por nível de IA, mudança desde 2017-2018 (Holm nas UFs) e
+os testes H1 a H3. O manual da POF 2024-2025 (POF 6, Quadro 02) confirma as mesmas 14 perguntas de 2017-2018.
