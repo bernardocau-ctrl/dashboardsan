@@ -24,9 +24,9 @@ const ref = (n, partes) => new Paragraph({ spacing: { after: 100, line: 300 }, i
   children: [run(n + '. '), ...kids(partes)] });
 
 const rosto = [
-  p(b('Média estável, territórios em sentidos opostos: o peso da alimentação no orçamento das famílias brasileiras entre a POF 2017-2018 e a POF 2024-2025'), { alignment: AlignmentType.LEFT }),
-  p(it('Stable mean, diverging territories: the share of food in Brazilian household budgets between the 2017-2018 and 2024-2025 Household Budget Surveys'), { alignment: AlignmentType.LEFT }),
-  p('Título resumido: Engel nas POFs 2017-2018 e 2024-2025', { alignment: AlignmentType.LEFT }),
+  p(b('Renda real, preços relativos e o peso da alimentação no orçamento das famílias brasileiras: curvas de Engel na POF 2017-2018 e 2024-2025'), { alignment: AlignmentType.LEFT }),
+  p(it('Real income, relative prices and the food budget share of Brazilian households: Engel curves in the 2017-2018 and 2024-2025 Household Budget Surveys'), { alignment: AlignmentType.LEFT }),
+  p('Título resumido: Curvas de Engel nas POFs', { alignment: AlignmentType.LEFT }),
   p([run('Bernardo Castanho Santos Caú'), run(' ¹ ORCID: '), pend('https://orcid.org/0000-0000-0000-0000')], { alignment: AlignmentType.LEFT }),
   p([run('Naiara Sperandio'), run(' ¹ ORCID: '), pend('https://orcid.org/0000-0000-0000-0000')], { alignment: AlignmentType.LEFT }),
   p([run('¹ Programa de Pós-Graduação em Segurança Alimentar e Nutricional, Universidade Federal do Estado do Rio de Janeiro (UNIRIO), Rio de Janeiro, RJ, Brasil.')], { alignment: AlignmentType.LEFT }),
@@ -38,61 +38,53 @@ const rosto = [
 
 const resumo = [
   h1('Resumo'),
-  p([b('Objetivo: '), run('estimar a variação do coeficiente de Engel (parcela da despesa corrente destinada à alimentação) das famílias brasileiras entre as Pesquisas de Orçamentos Familiares (POF) 2017-2018 e 2024-2025, por Unidade da Federação (UF) e décimo de renda, e identificar se a variação decorre do gasto com alimentos ou da despesa total.')]),
-  p([b('Métodos: '), run('estudo transversal repetido com os microdados das duas edições da POF. O Engel foi estimado como razão de totais ponderados, com variância pelo plano amostral (pesos replicados bootstrap em 2024-2025; linearização de Taylor em 2017-2018). As diferenças entre edições foram testadas com correção de Holm. A variação foi decomposta em componentes de numerador e denominador e em componentes dentro e entre UFs. O plano de análise foi pré-registrado.')]),
-  p([b('Resultados: '), pend('Engel nacional nas duas edições e diferença com IC 95%; número de UFs com queda e com alta significativas; parcela do denominador; contraste entre décimos; termos da decomposição')]),
-  p([b('Conclusão: '), pend('uma ou duas frases, sem linguagem causal')]),
-  p([b('Palavras-chave: '), run('Lei de Engel; Pesquisa de Orçamentos Familiares; Segurança Alimentar e Nutricional; Renda; Desigualdade Regional '), pend('conferir os descritores no DeCS')]),
+  p([b('Objetivo: '), run('estimar a mudança da parcela do orçamento das famílias brasileiras destinada à alimentação entre as Pesquisas de Orçamentos Familiares (POF) 2017-2018 e 2024-2025 e separar o deslocamento ao longo da curva de Engel (renda real, demografia) do deslocamento da curva (preços relativos e outros fatores).')]),
+  p([b('Métodos: '), run('estudo transversal repetido com os microdados das duas POFs. Estimamos o Engel médio das famílias e o Engel agregado, curvas de Engel de Working-Leser quadráticas com a despesa instrumentada pela renda, e a decomposição de Oaxaca-Blinder da mudança. A inferência usou os 200 pesos replicados do IBGE em 2024-2025 e 200 réplicas de Rao-Wu em 2017-2018. A heterogeneidade entre Unidades da Federação foi avaliada por meta-análise de efeitos aleatórios. O plano foi pré-registrado.')]),
+  p([b('Resultados: '), pend('Engel médio e agregado nas duas edições; elasticidades; componentes da decomposição; tau² e I²')]),
+  p([b('Conclusão: '), pend('uma ou duas frases')]),
+  p([b('Palavras-chave: '), run('Lei de Engel; Pesquisa de Orçamentos Familiares; Renda; Preços; Segurança Alimentar e Nutricional '), pend('conferir no DeCS')]),
   h1('Abstract'),
-  p(pend('versão em inglês do resumo, a fazer depois dos resultados')),
+  p(pend('versão em inglês')),
   new Paragraph({ children: [new PageBreak()] }),
 ];
 
 const intro = [
   h1('Introdução'),
-  p('A lei de Engel estabelece que, à medida que a renda aumenta, a demanda das famílias por alimentos cresce menos que proporcionalmente, de modo que a parcela do orçamento destinada à alimentação diminui (1). Por isso, essa parcela, o coeficiente de Engel, é usada como indicador da pressão que o acesso aos alimentos exerce sobre o orçamento familiar: quanto maior o coeficiente, menor a margem para outras necessidades e maior a exposição a choques de preço dos alimentos.'),
-  p('No Brasil, a Pesquisa de Orçamentos Familiares (POF), do Instituto Brasileiro de Geografia e Estatística (IBGE), é a principal fonte sobre despesas e aquisição de alimentos das famílias (2). Com os dados da POF 2017-2018, Vaz e Hoffmann (3) mostraram a forte concentração da despesa com alimentos segundo a renda: a alimentação no domicílio representava 32,6% da renda do décimo mais pobre e 4,1% da do décimo mais rico. Estimativas de elasticidade-renda das despesas com alimentos com POFs anteriores seguem a mesma direção (4).'),
-  p('Entre as duas últimas edições da POF, o país passou por mudanças que afetam os dois lados da razão de Engel. A insegurança alimentar domiciliar aumentou entre 2013 e 2018 (5), e o custo real de uma cesta de alimentos saudável e sustentável subiu a partir de 2018, inclusive em relação à renda média per capita (6). Não se sabe, porém, como essas mudanças se refletiram no peso da alimentação no orçamento das famílias, nem se esse reflexo foi homogêneo entre os territórios.'),
-  p('Os estudos disponíveis com a POF descrevem o Engel para o país como um todo, sem estimar a incerteza amostral das diferenças entre edições e sem separar o papel do gasto com alimentos do papel da despesa total (3,4). Uma média nacional estável pode, contudo, resultar de movimentos opostos entre as Unidades da Federação ou entre as faixas de renda, com implicações distintas para as políticas de segurança alimentar e nutricional.'),
-  p('Este estudo estima a variação do coeficiente de Engel entre a POF 2017-2018 e a POF 2024-2025 para o Brasil, as regiões, as 27 UFs e os décimos de renda per capita, com inferência baseada no plano amostral, e decompõe essa variação em seus componentes de numerador e denominador e em seus componentes dentro e entre UFs.'),
+  p('A lei de Engel estabelece que, à medida que a renda aumenta, a demanda por alimentos cresce menos que proporcionalmente, de modo que a parcela do orçamento destinada à alimentação diminui (1,2). Essa parcela, o coeficiente de Engel, é usada como indicador do esforço que o acesso aos alimentos impõe ao orçamento: quanto maior, menor a margem para outras necessidades e maior a exposição a aumentos de preço dos alimentos.'),
+  p('Dois conceitos costumam ser confundidos. O Engel agregado, razão entre o gasto total com alimentos e a despesa total de todas as famílias, pondera cada família pelo seu gasto e é dominado pelas famílias de renda alta. O Engel médio das famílias, média das parcelas individuais, atribui o mesmo peso a cada família e descreve a situação da família típica. As tabelas oficiais da Pesquisa de Orçamentos Familiares (POF) e os estudos brasileiros sobre o tema usam o primeiro conceito (3), cuja estabilidade é compatível com mudanças importantes na base da distribuição.'),
+  p('A comparação entre pesquisas também exige separar dois movimentos. Se a renda real aumenta, as famílias se deslocam ao longo da curva de Engel e a parcela com alimentos tende a cair. Se o preço relativo dos alimentos sobe e a demanda por alimentos é pouco sensível a preço, a própria curva se desloca para cima, e a parcela aumenta para a mesma renda real. Uma média estável pode resultar de dois efeitos opostos de magnitude semelhante. Esses movimentos são identificáveis com curvas de Engel estimadas em cada pesquisa e com a decomposição de Oaxaca-Blinder (4,5).'),
+  p('Com os microdados da POF 2017-2018 e da POF 2024-2025, este estudo estima o Engel agregado e o Engel médio das famílias, a curva de Engel de cada edição e a decomposição da mudança em deslocamento ao longo da curva e deslocamento da curva, com inferência baseada no plano amostral das duas pesquisas e análise da heterogeneidade entre as Unidades da Federação (UF).'),
 ];
 
 const metodos = [
   h1('Métodos'),
-  h2('Delineamento e fonte de dados'),
-  p('Estudo transversal repetido com os microdados públicos das POF 2017-2018 e 2024-2025, obtidos no repositório do IBGE (7). As duas edições usam amostra probabilística de domicílios particulares permanentes, estratificada e em dois estágios, com coleta distribuída ao longo de 12 meses. A unidade de análise é a unidade de consumo (família), como nas tabelas oficiais.'),
-  h2('Variáveis'),
-  p('O gasto com alimentação reúne as despesas monetárias e não monetárias com alimentação no domicílio e fora dele, construídas pelas regras do tradutor de alimentação do IBGE. A despesa corrente reúne as despesas de consumo e as outras despesas correntes, pelas regras do tradutor de despesa geral. Os valores foram levados a base mensal pelos fatores de anualização e deflatores fornecidos pelo IBGE, conforme a memória de cálculo de cada edição. A renda per capita é o rendimento total da família, sem variação patrimonial, dividido pelo número de moradores. Para comparações em termos reais, os valores de 2017-2018 foram levados a preços de 2024-2025 pelo Índice Nacional de Preços ao Consumidor Amplo (IPCA).'),
-  p(['A mesma regra de construção foi aplicada às duas edições. Como validação, as estimativas pontuais reproduziram as tabelas publicadas pelo IBGE em cada edição. ', pend('relatar a maior diferença encontrada, nacional e por UF, e a tabela de harmonização no material suplementar')]),
-  h2('Estimação e inferência'),
-  p('Para cada grupo g e edição t, o coeficiente de Engel foi estimado como razão de totais ponderados:'),
-  eq('E(g,t) = 100 × Σ wᵢ Aᵢ / Σ wᵢ Dᵢ'),
-  p('em que A é o gasto com alimentação, D a despesa corrente e w o peso amostral final da família. Em 2024-2025, a variância foi estimada pelos 200 pesos replicados bootstrap fornecidos pelo IBGE. Em 2017-2018, por linearização de Taylor do estimador de razão, considerando estratos e unidades primárias de amostragem. As edições foram tratadas como amostras independentes. Nas 27 UFs, os valores de p das diferenças foram corrigidos pelo método de Holm. Células com menos de 30 famílias na amostra foram suprimidas.'),
-  h2('Decomposições'),
-  p('A variação do logaritmo do Engel em cada UF foi decomposta em variação real do gasto médio com alimentos e variação real da despesa corrente média (Δln E = Δln A − Δln D). A variação nacional foi decomposta em um componente dentro das UFs, ponderado pela participação média de cada UF na despesa nacional, e um componente entre UFs, que reflete a mudança dessas participações (ΔE = Σ s̄ ΔE_g + Σ Ē_g Δs). Os décimos de renda per capita real foram definidos dentro de cada edição.'),
-  h2('Análises de sensibilidade e exploratórias'),
-  p('Foram repetidas as estimativas com o rendimento total como denominador, sem a parcela não monetária, apenas com alimentação no domicílio e com o IPCA de alimentos e bebidas para deflacionar o gasto com alimentação. Como análise exploratória, comparou-se o Engel de famílias com e sem recebimento de Bolsa Família, auxílio-gás e auxílio-alimentação dentro do mesmo décimo de renda.'),
-  p(['As análises foram feitas em ', pend('Python e R, com versões e pacotes'), '. Hipóteses, variáveis e critérios de inferência foram pré-registrados no Open Science Framework antes das análises confirmatórias ', pend('link e data do registro'), '; desvios do plano estão descritos no material suplementar.']),
+  h2('Dados'),
+  p(['Microdados públicos da POF 2017-2018 e da POF 2024-2025, do Instituto Brasileiro de Geografia e Estatística (IBGE) (6). As duas edições usam amostra probabilística de domicílios, estratificada e em dois estágios, com coleta ao longo de 12 meses. A unidade de análise é a unidade de consumo (família). Os gastos foram construídos pelas regras dos tradutores e da memória de cálculo do IBGE de cada edição e levados a preços da data de referência de 2024-2025 pelo IPCA. Como validação, o Engel agregado por UF reproduziu as tabelas publicadas pelo IBGE ', pend('relatar a maior diferença')]),
+  h2('Medidas'),
+  p('Para cada família i, a parcela com alimentos é w_i = gasto com alimentação (no domicílio e fora) / despesa de consumo. O Engel médio é a média ponderada de w_i; o Engel agregado, a razão dos totais ponderados. A carga alimentar elevada é a proporção de famílias com w_i de pelo menos 30% e de pelo menos 40%.'),
+  h2('Curva de Engel'),
+  p('Em cada edição, estimamos a curva de Working-Leser com termo quadrático (1,2,4): w_i = α + β ln(x_i/n_i) + λ [ln(x_i/n_i)]² + γ ln n_i + δ\'Z_i + u_i, em que x_i é a despesa de consumo real, n_i o número de moradores e Z_i a composição etária, a região, a situação urbana ou rural e o sexo e a idade da pessoa de referência. Como ln x contém o próprio gasto com alimentos e tem erro de medida, foi instrumentado pelo logaritmo do rendimento per capita e seu quadrado, em mínimos quadrados em dois estágios. A elasticidade-renda dos alimentos é η = 1 + (β + 2λ ln(x/n))/w̄.'),
+  h2('Decomposição e preços relativos'),
+  p(['A mudança do Engel médio foi decomposta pelo método de Oaxaca-Blinder (5): Δw̄ = (Z̄₂₅ − Z̄₁₈)\'b₁₈ + Z̄₂₅\'(b₂₅ − b₁₈). O primeiro termo é o deslocamento ao longo da curva (renda real, tamanho e composição da família, território); o segundo, o deslocamento da curva. A variação acumulada do IPCA de alimentação e bebidas e do IPCA geral entre as datas de referência das duas pesquisas indica o sinal esperado do deslocamento da curva. ', pend('valores do IPCA, SIDRA')]),
+  h2('Inferência'),
+  p('Na POF 2024-2025, os erros-padrão usaram os 200 pesos replicados bootstrap do IBGE. Como a POF 2017-2018 não tem pesos replicados, construímos 200 réplicas pelo bootstrap de reescalonamento de Rao e Wu (7), reamostrando unidades primárias de amostragem dentro dos estratos; para a prevalência de insegurança alimentar dessa edição, o erro-padrão das réplicas (0,397 ponto percentual) coincidiu com o da linearização de Taylor (0,395). As edições foram tratadas como independentes. A heterogeneidade da mudança entre UFs foi avaliada por meta-análise de efeitos aleatórios (Q de Cochran, I², τ² e intervalo de predição) (8,9).'),
+  p(['As hipóteses, os estimandos e as análises de robustez foram pré-registrados no Open Science Framework ', pend('link e data'), ' antes de qualquer cálculo com os microdados de despesa de 2017-2018.']),
 ];
 
 const resultados = [
   h1('Resultados'),
-  p(pend('Tabela 1: Engel em 2017-2018 e 2024-2025, diferença e IC 95%, para Brasil, regiões e UFs')),
-  p(pend('Figura 1: diferença do Engel por UF com IC 95% ajustado, ordenada da maior queda à maior alta')),
-  p(pend('Tabela 2: decomposição numerador e denominador por UF, e termos dentro e entre UFs')),
-  p(pend('Figura 2: Engel por décimo de renda per capita real nas duas edições')),
-  p(pend('Texto: um parágrafo por hipótese, na ordem H1 a H4, com estimativa e IC; depois as análises de sensibilidade e exploratórias, rotuladas como tais')),
+  p(pend('Tabela 1: Engel médio, Engel agregado e carga alimentar elevada, 2017-2018 e 2024-2025, Brasil e regiões, com IC 95%')),
+  p(pend('Figura 1: curvas de Engel das duas edições (parcela com alimentos segundo o logaritmo da despesa real per capita), com bandas de confiança')),
+  p(pend('Tabela 2: decomposição de Oaxaca-Blinder da mudança do Engel médio (ao longo da curva, por bloco; deslocamento da curva)')),
+  p(pend('Figura 2: mudança do Engel médio por UF, estimativas diretas e de Bayes empírico; τ² e I²')),
+  p(pend('Texto: H1 a H4 na ordem do pré-registro; robustez; desvios do plano')),
   h1('Discussão'),
-  p(pend('Achado principal em uma frase')),
-  p(pend('Comparação com Vaz e Hoffmann (3) e com as tabelas do IBGE: o que a inferência por UF e as decomposições acrescentam')),
-  p(pend('Interpretação: papel da renda e dos preços; ligação com a insegurança alimentar (5) e com o custo da cesta saudável (6); sem atribuição causal a programas')),
-  p(pend('Limitações: transversal repetido; mudanças de questionário e tradutor entre edições; Engel não mede quantidade nem qualidade da dieta; ausência, até o momento, do módulo de segurança alimentar da POF 2024-2025')),
-  p(pend('Implicações para políticas de segurança alimentar e nutricional')),
+  p(pend('Achado principal; o que a distinção entre Engel médio e agregado revela; papel dos preços relativos; comparação com Vaz e Hoffmann (3); limitações: registro de 7 dias e zeros por infrequência de compra, diferenças entre tradutores das duas edições, preços relativos nacionais aplicados a todas as UFs')),
 ];
 
 const declaracoes = [
   h1('Declarações'),
-  p([b('Aspectos éticos. '), run('Estudo com dados secundários de acesso público e sem identificação dos participantes, dispensado de registro e avaliação pelo sistema CEP/Conep nos termos da Resolução CNS nº 510/2016, art. 1º, parágrafo único, incisos II e III (8).')]),
+  p([b('Aspectos éticos. '), run('Estudo com dados secundários de acesso público e sem identificação dos participantes, dispensado de registro e avaliação pelo sistema CEP/Conep nos termos da Resolução CNS nº 510/2016, art. 1º, parágrafo único, incisos II e III (10).')]),
   p([b('Disponibilidade de dados e código. '), run('Os microdados estão disponíveis no repositório do IBGE (7). O código de leitura, construção das variáveis e análise está disponível em '), pend('link do GitHub e DOI do Zenodo'), run('.')]),
   p([b('Pré-registro. '), pend('link do OSF')]),
   p([b('Contribuições dos autores (CRediT). '), pend('Conceituação, curadoria de dados, análise formal, metodologia, software, visualização, redação do manuscrito original, revisão e edição, supervisão: indicar quem fez o quê')]),
@@ -104,14 +96,16 @@ const declaracoes = [
 
 const refs = [
   h1('Referências'),
-  ref(1, ['Cirera X, Masset E. Income distribution trends and future food demand. Philos Trans R Soc Lond B Biol Sci. 2010. ', link('doi:10.1098/rstb.2010.0164', 'https://doi.org/10.1098/rstb.2010.0164'), run(' '), pend('conferir volume e páginas')]),
-  ref(2, ['Sichieri R. Importance of national data on food consumption and changes in the diet of Brazilians from 2008 to 2018. Rev Saúde Pública. 2021;55(Supl 1). ', link('doi:10.11606/s1518-8787.2021055supl1ap', 'https://doi.org/10.11606/s1518-8787.2021055supl1ap')]),
+  ref(1, ['Working H. Statistical laws of family expenditure. J Am Stat Assoc. 1943;38:43-56.']),
+  ref(2, ['Leser CEV. Forms of Engel functions. Econometrica. 1963;31:694-703.']),
   ref(3, ['Vaz DV, Hoffmann R. Elasticidade-renda e concentração das despesas com alimentos no Brasil: uma análise dos dados das POF de 2002-2003, 2008-2009 e 2017-2018. Rev Econ. 2020;41(75). ', link('doi:10.5380/re.v41i75.70940', 'https://doi.org/10.5380/re.v41i75.70940')]),
-  ref(4, ['Hoffmann R. Elasticidades-renda das despesas e do consumo de alimentos no Brasil em 2002-2003. In: Silveira FG et al., organizadores. Gasto e consumo das famílias brasileiras contemporâneas. Brasília: Ipea; 2007. ', link('Repositório do Ipea', 'https://repositorio.ipea.gov.br/entities/publication/ef8eb6db-87b4-4177-b364-3b0d19961b12'), run(' '), pend('conferir volume, páginas e organizadores')]),
-  ref(5, ['Salles-Costa R, Ferreira AA, Mattos RA, Reichenheim ME, Pérez-Escamilla R, Segall-Corrêa AM. Food insecurity increases in Brazil from 2004 to 2018: analysis of national surveys. Curr Dev Nutr. 2022. ', link('doi:10.1093/cdn/nzac034', 'https://doi.org/10.1093/cdn/nzac034'), run(' '), pend('conferir volume e número')]),
-  ref(6, ['Verly Junior E, Marchioni DML, Domene SMA, Ribeiro IA, Sarti FM. Cost of a healthy and sustainable basic food basket in Brazil between 2009 and 2024. Rev Saúde Pública. 2026. ', link('doi:10.11606/s1518-8787.2026060006878', 'https://doi.org/10.11606/s1518-8787.2026060006878')]),
-  ref(7, ['Instituto Brasileiro de Geografia e Estatística. Pesquisa de Orçamentos Familiares 2017-2018 e 2024-2025: microdados e documentação. Rio de Janeiro: IBGE. ', link('ftp.ibge.gov.br/Orcamentos_Familiares', 'https://ftp.ibge.gov.br/Orcamentos_Familiares/')]),
-  ref(8, ['Brasil. Conselho Nacional de Saúde. Resolução nº 510, de 7 de abril de 2016. ', link('gov.br/conselho-nacional-de-saude', 'https://www.gov.br/conselho-nacional-de-saude/pt-br/atos-normativos/resolucoes/2016/resolucao-no-510.pdf')]),
+  ref(4, ['Banks J, Blundell R, Lewbel A. Quadratic Engel curves and consumer demand. Rev Econ Stat. 1997;79(4):527-539.']),
+  ref(5, ['Oaxaca R. Male-female wage differentials in urban labor markets. Int Econ Rev. 1973. Blinder AS. Wage discrimination: reduced form and structural estimates. J Hum Resour. 1973. ', pend('separar em duas referências e conferir volume e páginas')]),
+  ref(6, ['Instituto Brasileiro de Geografia e Estatística. Pesquisa de Orçamentos Familiares 2017-2018 e 2024-2025: microdados e documentação. Rio de Janeiro: IBGE. ', link('ftp.ibge.gov.br/Orcamentos_Familiares', 'https://ftp.ibge.gov.br/Orcamentos_Familiares/')]),
+  ref(7, ['Rao JNK, Wu CFJ. Resampling inference with complex survey data. J Am Stat Assoc. 1988;83:231-241.']),
+  ref(8, ['DerSimonian R, Laird N. Meta-analysis in clinical trials. Control Clin Trials. 1986;7:177-188. ', link('doi:10.1016/0197-2456(86)90046-2', 'https://doi.org/10.1016/0197-2456(86)90046-2')]),
+  ref(9, ['Higgins JPT, Thompson SG. Quantifying heterogeneity in a meta-analysis. Stat Med. 2002;21:1539-1558. ', link('doi:10.1002/sim.1186', 'https://doi.org/10.1002/sim.1186')]),
+  ref(10, ['Brasil. Conselho Nacional de Saúde. Resolução nº 510, de 7 de abril de 2016. ', link('gov.br/conselho-nacional-de-saude', 'https://www.gov.br/conselho-nacional-de-saude/pt-br/atos-normativos/resolucoes/2016/resolucao-no-510.pdf')]),
 ];
 
 const doc = new Document({

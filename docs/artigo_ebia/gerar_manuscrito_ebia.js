@@ -39,7 +39,7 @@ const rosto = [
 const resumo = [
   h1('Resumo'),
   p([b('Objetivo: '), run('estimar a mudança da insegurança alimentar (IA) domiciliar entre as Pesquisas de Orçamentos Familiares (POF) 2017-2018 e 2024-2025 e descrever o orçamento das famílias segundo o nível de IA em 2024-2025.')]),
-  p([b('Métodos: '), run('estudo transversal repetido com os microdados das duas POFs. A IA foi medida pela Escala Brasileira de Insegurança Alimentar (EBIA), com as mesmas 14 perguntas nas duas edições. O coeficiente de Engel, o gasto com alimentação per capita e o recebimento de Bolsa Família foram estimados por nível de IA. A variância considerou o plano amostral (pesos replicados bootstrap em 2024-2025; linearização de Taylor em 2017-2018). Hipóteses e análises foram pré-registradas.')]),
+  p([b('Métodos: '), run('estudo transversal repetido com os microdados das duas POFs. A IA foi medida pela Escala Brasileira de Insegurança Alimentar (EBIA), com as mesmas 14 perguntas nas duas edições. O coeficiente de Engel, o gasto com alimentação per capita e o recebimento de Bolsa Família foram estimados por nível de IA. Testamos a invariância dos itens entre edições (Mantel-Haenszel), decompusemos a mudança por reponderação contrafactual e analisamos o orçamento condicionado à renda real. A variância usou os pesos replicados do IBGE (2024-2025) e réplicas de Rao-Wu (2017-2018). O plano foi pré-registrado.')]),
   p([b('Resultados: '), pend('prevalências de IA total e moderada ou grave nas duas edições e diferença com IC 95%; Engel na IA grave e na segurança alimentar; contraste regional')]),
   p([b('Conclusão: '), pend('uma ou duas frases, sem linguagem causal')]),
   p([b('Palavras-chave: '), run('Segurança Alimentar; Insegurança Alimentar; Pesquisa de Orçamentos Familiares; Renda; Inquéritos Epidemiológicos '), pend('conferir os descritores no DeCS')]),
@@ -50,42 +50,40 @@ const resumo = [
 
 const intro = [
   h1('Introdução'),
-  p('A insegurança alimentar (IA) domiciliar expressa a falta de acesso regular a alimentos em quantidade e qualidade suficientes. No Brasil, ela é medida pela Escala Brasileira de Insegurança Alimentar (EBIA), validada e usada em inquéritos nacionais desde 2004 (1). Entre 2013 e 2018, a proporção de domicílios em segurança alimentar caiu de forma expressiva, revertendo a melhora observada na década anterior (2).'),
-  p('A POF 2017-2018 foi a primeira edição da pesquisa a incluir a EBIA (3). Ela estimou que 36,7% das famílias brasileiras estavam em algum grau de IA (3), com prevalências maiores em domicílios chefiados por mulheres negras e com crianças (3,4). Por medir na mesma família a experiência de IA e o orçamento completo, a POF permite ir além da prevalência: com os dados de 2017-2018, famílias em IA tinham gasto com alimentos per capita cerca de um terço menor que as famílias em segurança alimentar (5).'),
-  p('A POF 2024-2025 repetiu a EBIA com as mesmas 14 perguntas, a mesma redação e o mesmo fluxo de aplicação (6). Isso permite, pela primeira vez, comparar a IA entre duas POFs e relacioná-la ao orçamento das famílias depois da pandemia de COVID-19 e das mudanças nos programas de transferência de renda.'),
-  p('Este estudo estima a mudança da IA entre a POF 2017-2018 e a POF 2024-2025, para o Brasil, as regiões e as Unidades da Federação, e descreve o coeficiente de Engel, o gasto com alimentação e o recebimento de Bolsa Família segundo o nível de IA em 2024-2025.'),
+  p('A insegurança alimentar (IA) domiciliar, medida no Brasil pela Escala Brasileira de Insegurança Alimentar (EBIA), aumentou entre 2013 e 2018 (1,2) e voltou a cair depois da pandemia de COVID-19 (3). A Pesquisa de Orçamentos Familiares (POF) 2017-2018 foi a primeira edição da pesquisa a incluir a EBIA (4), e a POF 2024-2025 repetiu o instrumento com as mesmas 14 perguntas e o mesmo fluxo de aplicação (5).'),
+  p('Comparar prevalências entre duas pesquisas pressupõe que a escala meça o mesmo construto nos dois momentos. Itens idênticos no papel podem funcionar de modo diferente quando mudam o contexto, as equipes de campo ou a interpretação das perguntas. A EBIA tem propriedades psicométricas bem estabelecidas (6,7), mas a invariância entre edições de uma mesma pesquisa nacional raramente é testada, e há evidência de invariância apenas parcial entre territórios (8).'),
+  p('A POF é o único inquérito nacional que mede, na mesma família, a experiência de IA e o orçamento completo. Isso permite perguntas que a prevalência sozinha não responde. Quanto da mudança da IA acompanha a mudança da renda real e da composição das famílias? E, para a mesma renda real, famílias em IA destinam parcela maior do orçamento aos alimentos? Mostrar apenas que famílias em IA têm menos renda é pouco informativo; a pergunta relevante é condicional à renda.'),
+  p('Este estudo testa a invariância da EBIA entre a POF 2017-2018 e a POF 2024-2025, estima a mudança da IA com inferência baseada no plano amostral, decompõe essa mudança por reponderação contrafactual e analisa a relação entre IA e orçamento condicionada à renda real.'),
 ];
 
 const metodos = [
   h1('Métodos'),
-  h2('Delineamento e fonte de dados'),
-  p('Estudo transversal repetido com os microdados públicos das POF 2017-2018 e 2024-2025, do Instituto Brasileiro de Geografia e Estatística (IBGE) (7). As duas edições usam amostra probabilística de domicílios particulares permanentes, estratificada e em dois estágios, com coleta distribuída ao longo de 12 meses. A unidade de análise é a unidade de consumo (família), em que a EBIA é respondida pela pessoa de referência.'),
-  h2('Insegurança alimentar'),
-  p('A EBIA reúne 14 perguntas sobre os três meses anteriores à entrevista, 6 delas aplicadas apenas quando há morador com menos de 18 anos. A pontuação é a soma das respostas afirmativas. Em famílias com menores de 18 anos: 0 ponto, segurança alimentar; 1 a 5, IA leve; 6 a 9, IA moderada; 10 a 14, IA grave. Sem menores: 0; 1 a 3; 4 a 5; 6 a 8. A presença de menores foi definida pelas idades no registro de moradores.'),
-  p(['Como validação, o código reproduziu a prevalência de IA da POF 2017-2018 publicada na literatura: 36,73% (IC 95% 35,96 a 37,51), contra 36,7% (35,9 a 37,5) (3). ', pend('relatar a conferência da prevalência de 2024-2025 com a tabela do IBGE')]),
-  h2('Orçamento familiar'),
-  p('O gasto com alimentação (no domicílio e fora dele) e a despesa corrente foram construídos pelas regras dos tradutores e da memória de cálculo do IBGE, em valores mensais deflacionados. O coeficiente de Engel é a razão entre os totais ponderados desses dois gastos. O recebimento de Bolsa Família foi identificado pelos códigos de rendimento de programas sociais.'),
-  h2('Análise'),
-  p('Prevalências foram estimadas como proporções ponderadas de famílias; o Engel, como razão de totais ponderados. Em 2024-2025, a variância foi estimada pelos 200 pesos replicados bootstrap do IBGE; em 2017-2018, por linearização de Taylor com estratos e unidades primárias de amostragem. As edições foram tratadas como amostras independentes. Na comparação entre Unidades da Federação, os valores de p foram corrigidos pelo método de Holm. Células com menos de 30 famílias na amostra foram suprimidas.'),
-  p(['As hipóteses e análises foram pré-registradas no Open Science Framework antes da liberação dos dados de IA da POF 2024-2025 ', pend('link e data'), '. As análises foram feitas em ', pend('Python, com versões'), '; o código está disponível em ', pend('link do repositório e DOI'), '.']),
+  h2('Dados e medida'),
+  p('Microdados públicos das POF 2017-2018 e 2024-2025, do Instituto Brasileiro de Geografia e Estatística (IBGE) (9). A EBIA é respondida pela pessoa de referência de cada unidade de consumo, com referência aos três meses anteriores à entrevista. A pontuação soma as respostas afirmativas aos 14 itens (8 itens quando não há moradores menores de 18 anos). Com menores: 0 ponto, segurança; 1 a 5, IA leve; 6 a 9, moderada; 10 a 14, grave. Sem menores: 0; 1 a 3; 4 a 5; 6 a 8. A presença de menores foi definida pelas idades no registro de moradores. O código reproduziu a prevalência de IA da POF 2017-2018: 36,73% (IC 95% 35,96 a 37,51), contra 36,7% (35,9 a 37,5) publicada (4).'),
+  h2('Invariância entre edições'),
+  p('Para cada item, estimamos a razão de chances de Mantel-Haenszel de resposta afirmativa em 2024-2025 em relação a 2017-2018, estratificada pelo escore dos demais itens do mesmo bloco (8 itens gerais; 6 itens de menores, restritos a domicílios com menores) (10). O funcionamento diferencial foi classificado pelos critérios do Educational Testing Service, com Δ = −2,35 ln(OR). Itens de categoria C seriam retirados numa análise de sensibilidade.'),
+  h2('Decomposição da mudança'),
+  p('Pela reponderação de DiNardo, Fortin e Lemieux (11), estimamos a prevalência de IA que as famílias de 2017-2018 teriam com a distribuição de características de 2024-2025, em blocos acumulados em ordem pré-fixada: renda real per capita; demografia e território; inserção no trabalho; programas sociais. A diferença entre o contrafactual e o observado em 2017-2018 é a parte associada à mudança dessas características; o restante corresponde a mudanças da IA para famílias com as mesmas características.'),
+  h2('IA e orçamento condicionados à renda'),
+  p('Em 2024-2025, modelamos a parcela do orçamento destinada a alimentos e o gasto alimentar per capita segundo o nível de IA, com regressão fracionária e linear ajustadas por décimos de renda real, tamanho e composição da família e território.'),
+  h2('Inferência'),
+  p(['Na POF 2024-2025, os erros-padrão usaram os 200 pesos replicados do IBGE; na POF 2017-2018, 200 réplicas construídas pelo bootstrap de Rao e Wu (12), cujo erro-padrão para a prevalência de IA (0,397 ponto percentual) coincidiu com o da linearização de Taylor (0,395). As edições foram tratadas como independentes. Na reponderação, o modelo logístico foi reestimado em cada réplica. As diferenças entre Unidades da Federação foram corrigidas pelo método de Holm. O plano foi pré-registrado no Open Science Framework antes da liberação da EBIA da POF 2024-2025 ', pend('link e data'), '.']),
 ];
 
 const resultados = [
   h1('Resultados'),
-  p(pend('Tabela 1: prevalência dos níveis de IA em 2017-2018 e 2024-2025, Brasil e regiões, com IC 95% e diferença (H1)')),
-  p(pend('Figura 1: mudança da IA moderada ou grave por UF, com IC 95% e Holm (exploratória)')),
-  p(pend('Tabela 2: Engel, gasto com alimentação per capita, % fora do domicílio e % com Bolsa Família por nível de IA, 2024-2025 (H2)')),
-  p(pend('Texto: um parágrafo por hipótese (H1 a H3), depois as análises exploratórias, rotuladas como tais')),
+  p(pend('Tabela 1: prevalências por nível de IA nas duas edições, diferença e IC 95% (H1)')),
+  p(pend('Tabela 2: invariância dos 14 itens, OR de Mantel-Haenszel e categoria ETS (H2)')),
+  p(pend('Figura 1: decomposição DFL da mudança, por bloco acumulado')),
+  p(pend('Tabela 3: parcela do orçamento com alimentos e gasto per capita por nível de IA, condicionados à renda real (H3)')),
+  p(pend('Comparação com a PNAD Contínua do 4º trimestre de 2024')),
   h1('Discussão'),
-  p(pend('Achado principal; comparação com a PNAD Contínua 2024 e com a POF 2017-2018 (2,3)')),
-  p(pend('O orçamento das famílias em IA: o que o Engel e o gasto per capita acrescentam à prevalência (5)')),
-  p(pend('Limitações: transversal repetido; EBIA mede experiência de acesso, não consumo; período de referência de 3 meses; sem causalidade para programas')),
-  p(pend('Implicações para as políticas de segurança alimentar e nutricional')),
+  p(pend('Achado principal; invariância; o que a renda explica e o que não explica; IA e orçamento para a mesma renda; limitações: período de referência de 3 meses, unidade de consumo, comparabilidade com a PNAD Contínua')),
 ];
 
 const declaracoes = [
   h1('Declarações'),
-  p([b('Aspectos éticos. '), run('Estudo com dados secundários de acesso público e sem identificação dos participantes, dispensado de registro e avaliação pelo sistema CEP/Conep nos termos da Resolução CNS nº 510/2016, art. 1º, parágrafo único, incisos II e III (8).')]),
+  p([b('Aspectos éticos. '), run('Estudo com dados secundários de acesso público e sem identificação dos participantes, dispensado de registro e avaliação pelo sistema CEP/Conep nos termos da Resolução CNS nº 510/2016, art. 1º, parágrafo único, incisos II e III (13).')]),
   p([b('Disponibilidade de dados e código. '), run('Os microdados estão disponíveis no repositório do IBGE (7). O código está disponível em '), pend('link do GitHub e DOI do Zenodo'), run('.')]),
   p([b('Pré-registro. '), pend('link do OSF')]),
   p([b('Contribuições dos autores (CRediT). '), pend('indicar quem fez cada função')]),
@@ -97,14 +95,19 @@ const declaracoes = [
 
 const refs = [
   h1('Referências'),
-  ref(1, ['Santos LA, Pérez-Escamilla R, Cherol CCS, Ferreira AA, Salles-Costa R. Gender, skin color, and household composition explain inequities in household food insecurity in Brazil. PLOS Glob Public Health. 2023. ', link('doi:10.1371/journal.pgph.0002324', 'https://doi.org/10.1371/journal.pgph.0002324')]),
-  ref(2, ['Salles-Costa R, Ferreira AA, Mattos RA, Reichenheim ME, Pérez-Escamilla R, Segall-Corrêa AM. Food insecurity increases in Brazil from 2004 to 2018: analysis of national surveys. Curr Dev Nutr. 2022. ', link('doi:10.1093/cdn/nzac034', 'https://doi.org/10.1093/cdn/nzac034'), run(' '), pend('conferir volume e número')]),
-  ref(3, ['Miguel IDVC, Valente Junior AT, Costa BPBM, et al. Food insecurity in households with children and adolescents under the intersectionality between gender and race/skin color. Cad Saúde Pública. 2025. ', link('doi:10.1590/0102-311XEN076325', 'https://doi.org/10.1590/0102-311XEN076325')]),
-  ref(4, ['Santos LA, Ferreira AA, Pérez-Escamilla R, Sabino LL, Oliveira LG, Salles-Costa R. [Gender and skin color/race intersections in food insecurity across Brazilian households]. Cad Saúde Pública. 2023. ', link('doi:10.1590/0102-311XPT130422', 'https://doi.org/10.1590/0102-311XPT130422'), run(' '), pend('usar o título original em português')]),
-  ref(5, ['De Carli E, Ferreira MA, Moura LA, Baltar VT, Marchioni DML. EAT-Lancet diet components acquisition according to food insecurity and poverty status in Brazil: an analysis of National Household Budget Survey 2017-2018. Int J Environ Res Public Health. 2025;22(5):808. ', link('doi:10.3390/ijerph22050808', 'https://doi.org/10.3390/ijerph22050808')]),
-  ref(6, ['Instituto Brasileiro de Geografia e Estatística. Pesquisa de Orçamentos Familiares 2024-2025: Manual do Agente de Pesquisa, POF 6, Quadro 02. Rio de Janeiro: IBGE; 2026. ', link('ftp.ibge.gov.br/Orcamentos_Familiares', 'https://ftp.ibge.gov.br/Orcamentos_Familiares/')]),
-  ref(7, ['Instituto Brasileiro de Geografia e Estatística. Pesquisa de Orçamentos Familiares 2017-2018 e 2024-2025: microdados e documentação. Rio de Janeiro: IBGE. ', link('ftp.ibge.gov.br/Orcamentos_Familiares', 'https://ftp.ibge.gov.br/Orcamentos_Familiares/')]),
-  ref(8, ['Brasil. Conselho Nacional de Saúde. Resolução nº 510, de 7 de abril de 2016. ', link('gov.br/conselho-nacional-de-saude', 'https://www.gov.br/conselho-nacional-de-saude/pt-br/atos-normativos/resolucoes/2016/resolucao-no-510.pdf')]),
+  ref(1, ['Salles-Costa R, Ferreira AA, Mattos RA, Reichenheim ME, Pérez-Escamilla R, Segall-Corrêa AM. Food insecurity increases in Brazil from 2004 to 2018: analysis of national surveys. Curr Dev Nutr. 2022. ', link('doi:10.1093/cdn/nzac034', 'https://doi.org/10.1093/cdn/nzac034')]),
+  ref(2, ['Santos LA, Pérez-Escamilla R, Cherol CCS, Ferreira AA, Salles-Costa R. Gender, skin color, and household composition explain inequities in household food insecurity in Brazil. PLOS Glob Public Health. 2023. ', link('doi:10.1371/journal.pgph.0002324', 'https://doi.org/10.1371/journal.pgph.0002324')]),
+  ref(3, ['Instituto Brasileiro de Geografia e Estatística. Mais de dois milhões de lares saem da insegurança alimentar em 2024. Agência de Notícias IBGE; 2025. ', link('agenciadenoticias.ibge.gov.br', 'https://agenciadenoticias.ibge.gov.br/agencia-noticias/2012-agencia-de-noticias/noticias/44728-mais-de-dois-milhoes-de-lares-saem-da-inseguranca-alimentar-em-2024')]),
+  ref(4, ['Miguel IDVC, Valente Junior AT, Costa BPBM, et al. Food insecurity in households with children and adolescents under the intersectionality between gender and race/skin color. Cad Saúde Pública. 2025. ', link('doi:10.1590/0102-311XEN076325', 'https://doi.org/10.1590/0102-311XEN076325')]),
+  ref(5, ['Instituto Brasileiro de Geografia e Estatística. POF 2024-2025: Manual do Agente de Pesquisa, POF 6, Quadro 02. Rio de Janeiro: IBGE; 2026. ', link('ftp.ibge.gov.br', 'https://ftp.ibge.gov.br/Orcamentos_Familiares/')]),
+  ref(6, ['Hackett M, Melgar-Quiñonez H, Pérez-Escamilla R, Segall-Corrêa AM. Gender of respondent does not affect the psychometric properties of the Brazilian Household Food Security Scale. Int J Epidemiol. 2008. ', link('doi:10.1093/ije/dyn084', 'https://doi.org/10.1093/ije/dyn084')]),
+  ref(7, ['Sperandio N, Morais DC, Priore SE. [Perception scales of validated food insecurity: the experience of the countries in Latin America and the Caribbean]. Ciênc Saúde Coletiva. 2018. ', link('doi:10.1590/1413-81232018232.08562016', 'https://doi.org/10.1590/1413-81232018232.08562016'), run(' '), pend('título original em português')]),
+  ref(8, ['Cezimbra VG, Bastos JL, Reichenheim ME. [Invariance of the Brazilian Food Insecurity Scale: analysis of demographic groups based on the Brazilian National Household Sample Survey]. Cad Saúde Pública. 2026. ', link('doi:10.1590/0102-311XPT115125', 'https://doi.org/10.1590/0102-311XPT115125'), run(' '), pend('título original em português')]),
+  ref(9, ['Instituto Brasileiro de Geografia e Estatística. Pesquisa de Orçamentos Familiares 2017-2018 e 2024-2025: microdados e documentação. Rio de Janeiro: IBGE. ', link('ftp.ibge.gov.br/Orcamentos_Familiares', 'https://ftp.ibge.gov.br/Orcamentos_Familiares/')]),
+  ref(10, ['Holland PW, Thayer DT. Differential item performance and the Mantel-Haenszel procedure. In: Wainer H, Braun HI, editors. Test validity. Hillsdale: Lawrence Erlbaum; 1988. p. 129-145.']),
+  ref(11, ['DiNardo J, Fortin NM, Lemieux T. Labor market institutions and the distribution of wages, 1973-1992: a semiparametric approach. Econometrica. 1996;64(5):1001-1044.']),
+  ref(12, ['Rao JNK, Wu CFJ. Resampling inference with complex survey data. J Am Stat Assoc. 1988;83:231-241.']),
+  ref(13, ['Brasil. Conselho Nacional de Saúde. Resolução nº 510, de 7 de abril de 2016. ', link('gov.br/conselho-nacional-de-saude', 'https://www.gov.br/conselho-nacional-de-saude/pt-br/atos-normativos/resolucoes/2016/resolucao-no-510.pdf')]),
 ];
 
 const doc = new Document({
